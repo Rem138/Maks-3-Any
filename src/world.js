@@ -1,85 +1,101 @@
 // ============================================================================
-// УЮТНЫЙ ЖИВОЙ ПИКСЕЛЬНЫЙ МИР, ПЕРСОНАЖИ (МАКСИМ И АНЯ) И СЕЗОННАЯ КАРТА
+// УЮТНЫЙ, НАСЫЩЕННЫЙ И ЖИВОЙ ПИКСЕЛЬНЫЙ МИР (МАРТ — ДЕКАБРЬ 2026)
 // ============================================================================
 
 const SEASON_PALETTES = {
   'spring-early': {
-    ground1: '#c6d1cb',
-    ground2: '#b7c5be',
+    ground1: '#c4d0c8',
+    ground2: '#b6c5bc',
+    patch: '#d3ded7',
     path: '#c4b199',
     pathBorder: '#857462',
     tree1: '#4c7559',
     tree2: '#355741',
+    bush: '#436b4f',
     ambientTint: 'rgba(255, 214, 158, 0.08)',
     particle: 'snow-light',
   },
   spring: {
-    ground1: '#86ba79',
-    ground2: '#77ab6a',
+    ground1: '#85b876',
+    ground2: '#78ab69',
+    patch: '#96c987',
     path: '#dec7a0',
     pathBorder: '#9c8462',
     tree1: '#4a9456',
     tree2: '#32703d',
+    bush: '#3d8247',
     ambientTint: 'rgba(255, 224, 170, 0.09)',
     particle: 'petals',
   },
   'spring-bloom': {
-    ground1: '#80bf75',
+    ground1: '#7ebd73',
     ground2: '#70b065',
+    patch: '#92cf87',
     path: '#e3cca4',
     pathBorder: '#9f8760',
     tree1: '#f0a2b8',
     tree2: '#d47492',
+    bush: '#4c9154',
     ambientTint: 'rgba(255, 205, 180, 0.11)',
     particle: 'petals',
   },
   summer: {
     ground1: '#68b05d',
-    ground2: '#59a14f',
+    ground2: '#5ca351',
+    patch: '#7bc26f',
     path: '#e5cd9a',
     pathBorder: '#a88e5d',
     tree1: '#378742',
     tree2: '#25662f',
+    bush: '#2d7538',
     ambientTint: 'rgba(255, 212, 130, 0.12)',
     particle: 'fireflies',
   },
   'summer-late': {
-    ground1: '#85b058',
-    ground2: '#769f4b',
+    ground1: '#84ad57',
+    ground2: '#779f4b',
+    patch: '#96bd68',
     path: '#e0c08b',
     pathBorder: '#9e8252',
     tree1: '#598a3b',
     tree2: '#3c6626',
+    bush: '#497831',
     ambientTint: 'rgba(255, 188, 110, 0.14)',
     particle: 'fireflies',
   },
   autumn: {
-    ground1: '#bf9352',
-    ground2: '#ad8244',
+    ground1: '#bd9251',
+    ground2: '#af8445',
+    patch: '#cc9f5c',
     path: '#c9a982',
     pathBorder: '#85694b',
     tree1: '#d96e2c',
     tree2: '#a34419',
+    bush: '#b85a24',
     ambientTint: 'rgba(255, 168, 92, 0.15)',
     particle: 'leaves',
   },
   'autumn-late': {
-    ground1: '#9b968e',
-    ground2: '#8c8880',
+    ground1: '#9b968d',
+    ground2: '#8d8980',
+    patch: '#aba59b',
     path: '#b09e88',
     pathBorder: '#736455',
     tree1: '#8f5938',
     tree2: '#633b24',
+    bush: '#784c32',
     ambientTint: 'rgba(255, 185, 128, 0.12)',
     particle: 'snow-light',
   },
   winter: {
-    ground1: '#cedae6',
-    ground2: '#bfcedd',
+    ground1: '#cdd9e6',
+    ground2: '#c0cedd',
+    patch: '#dfe8f2',
     path: '#b5bac7',
     pathBorder: '#7b8394',
     tree1: '#2b5e47',
     tree2: '#1b4030',
+    bush: '#366952',
     ambientTint: 'rgba(255, 200, 140, 0.11)',
     particle: 'snow',
   },
@@ -117,13 +133,13 @@ export class PixelWorld {
     const totalNodes = chapters.length + 2;
     for (let i = 0; i < totalNodes; i++) {
       const x = this.startX + i * this.stopSpacing;
-      const wave = i === 0 ? 0 : Math.sin(i * 1.05) * 58;
+      const wave = i === 0 ? 0 : Math.sin(i * 1.05) * 56;
       const y = this.baseY + wave;
       this.stops.push({ x, y, index: i });
     }
 
-    this.worldWidth = this.stops[this.stops.length - 1].x + 340;
-    this.worldHeight = 560;
+    this.worldWidth = this.stops[this.stops.length - 1].x + 360;
+    this.worldHeight = 620;
 
     this.mode = 'title'; // 'title' | 'map' | 'flyover'
     this.currentStop = 0;
@@ -141,15 +157,19 @@ export class PixelWorld {
     this.completedChapters = new Set();
     this.flyoverProgress = 0;
 
+    this.groundPatches = this._generateGroundPatches();
     this.props = this._generateProps();
     this.garlands = this._generateGarlands();
-    this.particles = this._generateParticles(85);
-    this.birds = this._generateBirds(6);
-    this.butterflies = this._generateButterflies(10);
+    this.particles = this._generateParticles(95);
+    this.birds = this._generateBirds(9);
+    this.butterflies = this._generateButterflies(18);
+    this.clouds = this._generateClouds(8);
 
-    // Interactive easter egg popups & spark bursts
+    // Interactive easter eggs, sparks & footsteps
     this.eggBubbles = [];
     this.burstSparks = [];
+    this.footsteps = [];
+    this._stepTimer = 0;
     this.eggCounters = { cat: 0, campfire: 0, snowman: 0 };
 
     this._time = 0;
@@ -165,23 +185,67 @@ export class PixelWorld {
     return x - Math.floor(x);
   }
 
+  _generateGroundPatches() {
+    // Organic meadow patches, snowdrifts & small ponds so ground never looks flat
+    const list = [];
+    for (let i = 0; i < this.stops.length; i++) {
+      const s = this.stops[i];
+      const season = this._seasonForStop(i);
+      for (let p = 0; p < 5; p++) {
+        const r1 = this._seeded(i * 41 + p * 13 + 1);
+        const r2 = this._seeded(i * 41 + p * 13 + 2);
+        const r3 = this._seeded(i * 41 + p * 13 + 3);
+        list.push({
+          type: 'meadow',
+          x: s.x - 180 + r1 * 360,
+          y: s.y + (r2 > 0.5 ? 70 + r3 * 130 : -75 - r3 * 140),
+          rx: 38 + r1 * 48,
+          ry: 18 + r3 * 22,
+          season,
+        });
+      }
+      // Small cozy pond at spring & summer stops
+      if (i === 2 || i === 4 || i === 7) {
+        list.push({
+          type: 'pond',
+          x: s.x + (i === 4 ? -115 : 130),
+          y: s.y + (i === 2 ? 125 : -125),
+          rx: 52,
+          ry: 26,
+          season,
+          seed: i * 17,
+        });
+      }
+    }
+    return list;
+  }
+
   _generateProps() {
     const props = [];
     for (let i = 0; i < this.stops.length; i++) {
       const s = this.stops[i];
       const season = this._seasonForStop(i);
+      const isFinale = i === this.stops.length - 1;
 
-      // Cozy cottages with smoking chimneys
-      if (i === 0 || i === 2 || i === 5 || i === 8 || i === this.stops.length - 1) {
+      // Cozy cottages with smoking chimneys & roof lights
+      if (i === 0 || i === 2 || i === 5 || i === 8 || isFinale) {
         props.push({
           type: 'house',
-          x: s.x - 108,
-          y: s.y - 112,
+          x: s.x - 112,
+          y: s.y - 115,
           season,
           seed: i * 13,
         });
-        // A cozy black cat sitting near some cottages!
-        if (i === 0 || i === 5 || i === this.stops.length - 1) {
+        // Cozy wooden fence next to cottage
+        props.push({
+          type: 'fence',
+          x: s.x - 172,
+          y: s.y - 84,
+          len: 3,
+          season,
+        });
+        // Black cat sitting near cottage
+        if (i === 0 || i === 2 || i === 5 || isFinale) {
           props.push({
             type: 'cat',
             x: s.x - 62,
@@ -192,60 +256,113 @@ export class PixelWorld {
         }
       }
 
-      // Warm street lamp near each stop
-      props.push({
-        type: 'lamp',
-        x: s.x - 64,
-        y: s.y - 30,
-        season,
-      });
+      // Cozy seasonal mini-scenes between & around stops!
+      if (i === 1) {
+        // March/April: cozy coffee table for two
+        props.push({ type: 'coffee-table', x: s.x - 95, y: s.y + 56, season });
+      }
+      if (i === 3) {
+        // May: blooming flowerbed & wooden fence
+        props.push({ type: 'fence', x: s.x - 130, y: s.y - 74, len: 4, season });
+        props.push({ type: 'picnic', x: s.x + 120, y: s.y + 82, season });
+      }
+      if (i === 4) {
+        // June: summer tent + campfire!
+        props.push({ type: 'tent', x: s.x + 110, y: s.y - 102, season });
+        props.push({ type: 'campfire', x: s.x + 148, y: s.y - 68, season, seed: 44 });
+      }
+      if (i === 6) {
+        // August: picnic blanket under stars
+        props.push({ type: 'picnic', x: s.x - 96, y: s.y + 74, season });
+      }
+      if (i === 7 || i === 8) {
+        // Autumn: cozy pumpkin patch & mushroom stump
+        props.push({ type: 'pumpkins', x: s.x + 122, y: s.y + 58, season });
+        props.push({ type: 'stump', x: s.x - 118, y: s.y + 72, season });
+      }
+      if (i === 9) {
+        // November/December: sled & wrapped mini-gifts
+        props.push({ type: 'sled', x: s.x - 104, y: s.y + 62, season });
+      }
 
-      // Cozy wooden bench or campfire on alternating stops
-      if (i % 2 === 1 && i < this.stops.length - 1) {
+      // Cute hopping bunny or squirrel near forest edge
+      if (i === 1 || i === 3 || i === 6 || i === 9) {
         props.push({
-          type: 'bench',
-          x: s.x - 18,
-          y: s.y + 44,
+          type: 'bunny',
+          x: s.x + 146,
+          y: s.y - 74,
           season,
-        });
-      } else if (i > 0 && i % 2 === 0 && i < this.stops.length - 1) {
-        props.push({
-          type: 'campfire',
-          x: s.x - 36,
-          y: s.y + 52,
-          season,
-          seed: i * 29,
+          seed: i * 37,
         });
       }
 
-      // Snowman in winter zones (outside finale heart clearing)
-      if ((season === 'winter' || season === 'spring-early') && i < this.stops.length - 1) {
-        props.push({
-          type: 'snowman',
-          x: s.x + 88,
-          y: s.y + 46,
-          season,
-        });
+      // Street lamps (two per stop for warm cozy glow!)
+      props.push({ type: 'lamp', x: s.x - 64, y: s.y - 30, season });
+      if (!isFinale) {
+        props.push({ type: 'lamp', x: s.x + 152, y: s.y + 26, season });
       }
 
-      // Trees & cozy pines (with fairy lights in winter!)
-      // Around the finale stop, leave a clean clearing for the heart of Christmas trees
-      const isFinale = i === this.stops.length - 1;
-      for (let t = 0; t < (isFinale ? 3 : 8); t++) {
+      // Wooden benches & campfires along the path
+      if (i % 2 === 1 && !isFinale) {
+        props.push({ type: 'bench', x: s.x - 18, y: s.y + 44, season });
+      } else if (i > 0 && i % 2 === 0 && !isFinale) {
+        props.push({ type: 'campfire', x: s.x - 36, y: s.y + 52, season, seed: i * 29 });
+      }
+
+      // Snowmen in winter zones (outside finale heart clearing)
+      if ((season === 'winter' || season === 'spring-early') && !isFinale) {
+        props.push({ type: 'snowman', x: s.x + 88, y: s.y + 46, season });
+      }
+
+      // Rich layered forest border (top & bottom) + scattered trees & bushes
+      const treeCount = isFinale ? 5 : 14;
+      for (let t = 0; t < treeCount; t++) {
         const r1 = this._seeded(i * 31 + t * 7 + 1);
         const r2 = this._seeded(i * 31 + t * 7 + 2);
         const r3 = this._seeded(i * 31 + t * 7 + 3);
-        const tx = isFinale ? s.x - 175 + r1 * 85 : s.x - 160 + r1 * 340;
-        const above = r2 > 0.48;
-        const ty = above ? s.y - 90 - r3 * 130 : s.y + 82 + r3 * 115;
+        const tx = isFinale ? s.x - 190 + r1 * 90 : s.x - 175 + r1 * 355;
+        const above = t % 2 === 0;
+        const ty = above ? s.y - 84 - r3 * 165 : s.y + 72 + r3 * 155;
         props.push({
-          type: season === 'winter' ? 'pine' : r3 > 0.52 ? 'pine' : 'tree',
+          type: season === 'winter' ? 'pine' : r2 > 0.48 ? 'pine' : 'tree',
           x: tx,
           y: ty,
-          scale: 0.85 + r1 * 0.38,
+          scale: 0.8 + r1 * 0.46,
           season,
           decorated: season === 'winter' && t % 2 === 0,
           seed: i * 17 + t,
+        });
+      }
+
+      // Cozy berry bushes & shrubs along the meadow
+      const bushCount = isFinale ? 3 : 8;
+      for (let b = 0; b < bushCount; b++) {
+        const r1 = this._seeded(i * 61 + b * 9 + 2);
+        const r2 = this._seeded(i * 61 + b * 9 + 3);
+        const bx = isFinale ? s.x - 185 + r1 * 70 : s.x - 175 + r1 * 350;
+        const by = s.y + (b % 2 === 0 ? 54 + r2 * 115 : -56 - r2 * 120);
+        props.push({
+          type: 'bush',
+          x: bx,
+          y: by,
+          season,
+          hasFlowers: b % 2 === 0,
+          seed: i * 11 + b,
+        });
+      }
+
+      // Dense grass tufts, flowers, mushrooms, fallen leaves, pebbles
+      for (let f = 0; f < 18; f++) {
+        const r1 = this._seeded(i * 53 + f * 11 + 4);
+        const r2 = this._seeded(i * 53 + f * 11 + 5);
+        const r3 = this._seeded(i * 53 + f * 11 + 6);
+        props.push({
+          type: 'detail',
+          x: s.x - 180 + r1 * 360,
+          y: s.y + (r2 > 0.5 ? 42 + r3 * 145 : -46 - r3 * 145),
+          season,
+          variant: f % 5,
+          seed: i * 7 + f,
         });
       }
 
@@ -253,15 +370,13 @@ export class PixelWorld {
       if (isFinale) {
         const cx = s.x + 56;
         const cy = s.y - 6;
-        const treeCount = 18;
-        for (let k = 0; k < treeCount; k++) {
-          const angle = (k / treeCount) * Math.PI * 2;
-          // Parametric heart curve
+        const heartCount = 18;
+        for (let k = 0; k < heartCount; k++) {
+          const angle = (k / heartCount) * Math.PI * 2;
           const hx = 16 * Math.pow(Math.sin(angle), 3);
           const hy = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
           const tx = cx + hx * 8.2;
           const ty = cy + hy * 6.4;
-          // Keep a narrow entryway open on the left so Maks & Anya walk straight inside the heart
           if (tx < cx - 80 && Math.abs(ty - s.y) < 34) continue;
           props.push({
             type: 'pine',
@@ -275,37 +390,23 @@ export class PixelWorld {
           });
         }
       }
-
-      // Cozy ground details (grass tufts, flowers, mushrooms, pumpkins, glowing pebbles)
-      for (let f = 0; f < 9; f++) {
-        const r1 = this._seeded(i * 53 + f * 11 + 4);
-        const r2 = this._seeded(i * 53 + f * 11 + 5);
-        const r3 = this._seeded(i * 53 + f * 11 + 6);
-        props.push({
-          type: 'detail',
-          x: s.x - 170 + r1 * 340,
-          y: s.y + (r2 > 0.5 ? 48 + r3 * 88 : -54 - r3 * 82),
-          season,
-          variant: f % 4,
-          seed: i * 7 + f,
-        });
-      }
     }
 
+    // Sort props by Y for crisp painter's depth order
+    props.sort((a, b) => a.y - b.y);
     this.riverX = this.startX + 5.5 * this.stopSpacing;
     return props;
   }
 
   _generateGarlands() {
-    // Warm overhead fairy-light garlands stretched between posts along cozy stops
     const list = [];
     for (let i = 0; i < this.stops.length; i++) {
       const s = this.stops[i];
-      if (i === 0 || i === 3 || i === 6 || i === 9 || i === this.stops.length - 1) {
+      if (i % 2 === 0 || i >= this.stops.length - 2) {
         list.push({
           x1: s.x - 64,
-          y1: s.y - 62,
-          x2: s.x + 104,
+          y1: s.y - 64,
+          x2: s.x + 108,
           y2: s.y - 54,
           festive: i >= this.stops.length - 2,
         });
@@ -334,7 +435,7 @@ export class PixelWorld {
     for (let i = 0; i < count; i++) {
       arr.push({
         x: Math.random() * this.worldWidth,
-        y: 85 + Math.random() * 115,
+        y: 65 + Math.random() * 145,
         speed: 22 + Math.random() * 24,
         phase: Math.random() * Math.PI * 2,
       });
@@ -345,13 +446,26 @@ export class PixelWorld {
   _generateButterflies(count) {
     const arr = [];
     for (let i = 0; i < count; i++) {
-      // Cluster around spring & summer stops (1..6)
-      const stop = this.stops[1 + (i % 6)];
+      const stop = this.stops[1 + (i % 7)];
       arr.push({
-        baseX: stop.x - 90 + this._seeded(i * 19) * 200,
-        baseY: stop.y - 55 + this._seeded(i * 23) * 110,
-        color: i % 2 === 0 ? '#ffd166' : '#ff9ebb',
+        baseX: stop.x - 130 + this._seeded(i * 19) * 260,
+        baseY: stop.y - 80 + this._seeded(i * 23) * 160,
+        color: i % 3 === 0 ? '#ffd166' : i % 3 === 1 ? '#ff9ebb' : '#c7f9cc',
         phase: Math.random() * Math.PI * 2,
+      });
+    }
+    return arr;
+  }
+
+  _generateClouds(count) {
+    const arr = [];
+    for (let i = 0; i < count; i++) {
+      arr.push({
+        x: Math.random() * this.worldWidth,
+        y: 90 + Math.random() * 320,
+        rx: 70 + Math.random() * 65,
+        ry: 28 + Math.random() * 22,
+        speed: 8 + Math.random() * 9,
       });
     }
     return arr;
@@ -389,9 +503,11 @@ export class PixelWorld {
         return;
       }
 
-      // Check secret easter eggs: cat, campfire, snowman
+      // Interactive easter eggs: cat, campfire, snowman, bunny
       for (const prop of this.props) {
-        if (prop.type !== 'cat' && prop.type !== 'campfire' && prop.type !== 'snowman') continue;
+        if (prop.type !== 'cat' && prop.type !== 'campfire' && prop.type !== 'snowman' && prop.type !== 'bunny') {
+          continue;
+        }
         if (Math.hypot(worldPt.x - prop.x, worldPt.y - prop.y) < 34) {
           this._triggerEasterEgg(prop);
           return;
@@ -401,9 +517,12 @@ export class PixelWorld {
   }
 
   _triggerEasterEgg(prop) {
-    const phrases = this.config.easterEggs?.[prop.type] || ['✨'];
-    const idx = this.eggCounters[prop.type] % phrases.length;
-    this.eggCounters[prop.type]++;
+    const key = prop.type === 'bunny' ? 'cat' : prop.type;
+    const phrases = prop.type === 'bunny'
+      ? ['Прыг-скок! Удачного пути ✨', 'Зайчик передаёт привет 🐇']
+      : (this.config.easterEggs?.[key] || ['✨']);
+    const idx = (this.eggCounters[key] || 0) % phrases.length;
+    this.eggCounters[key] = idx + 1;
     const text = phrases[idx];
 
     prop.bounceUntil = this._time + 0.45;
@@ -415,8 +534,7 @@ export class PixelWorld {
       maxLife: 2.8,
     });
 
-    // Spawn cute sparks / hearts from the prop
-    const colors = prop.type === 'cat'
+    const colors = prop.type === 'cat' || prop.type === 'bunny'
       ? ['#ff758f', '#ffb3c6', '#ffe066']
       : prop.type === 'campfire'
       ? ['#ff6b35', '#ffd166', '#fff3b0']
@@ -436,7 +554,7 @@ export class PixelWorld {
       });
     }
 
-    this.callbacks.onEasterEgg?.(prop.type);
+    this.callbacks.onEasterEgg?.(key);
   }
 
   resize() {
@@ -448,7 +566,7 @@ export class PixelWorld {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.viewW = w;
     this.viewH = h;
-    this.zoom = w < 600 ? 0.94 : w < 1024 ? 1.1 : 1.24;
+    this.zoom = w < 600 ? 0.96 : w < 1024 ? 1.12 : 1.25;
   }
 
   screenToWorld(sx, sy) {
@@ -513,10 +631,7 @@ export class PixelWorld {
     for (const p of this.particles) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      if (p.y > 1.05) {
-        p.y = -0.05;
-        p.x = Math.random();
-      }
+      if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
       if (p.x < -0.05) p.x = 1.05;
       if (p.x > 1.05) p.x = -0.05;
     }
@@ -526,7 +641,11 @@ export class PixelWorld {
       if (b.x > this.worldWidth) b.x = -60;
     }
 
-    // Update easter egg bubbles & burst sparks
+    for (const c of this.clouds) {
+      c.x += c.speed * dt;
+      if (c.x > this.worldWidth + 150) c.x = -150;
+    }
+
     for (let i = this.eggBubbles.length - 1; i >= 0; i--) {
       this.eggBubbles[i].life -= dt;
       if (this.eggBubbles[i].life <= 0) this.eggBubbles.splice(i, 1);
@@ -538,6 +657,10 @@ export class PixelWorld {
       s.vy += 40 * dt;
       s.life -= dt;
       if (s.life <= 0) this.burstSparks.splice(i, 1);
+    }
+    for (let i = this.footsteps.length - 1; i >= 0; i--) {
+      this.footsteps[i].life -= dt;
+      if (this.footsteps[i].life <= 0) this.footsteps.splice(i, 1);
     }
 
     if (this.mode === 'flyover') {
@@ -557,6 +680,17 @@ export class PixelWorld {
       const dy = target.y - this.playerY;
       const dist = Math.hypot(dx, dy);
       const speed = 245;
+
+      // Leave soft glowing footsteps behind them
+      this._stepTimer -= dt;
+      if (this._stepTimer <= 0) {
+        this._stepTimer = 0.11;
+        this.footsteps.push({
+          x: this.playerX + (Math.random() - 0.5) * 18,
+          y: this.playerY + 10 + (Math.random() - 0.5) * 4,
+          life: 1.1,
+        });
+      }
 
       if (dist <= speed * dt + 2) {
         this.playerX = target.x;
@@ -636,26 +770,36 @@ export class PixelWorld {
       }
     }
 
+    // Organic meadow patches & cozy ponds
+    this._drawGroundPatches(ctx, w / z);
+
+    // River & wooden bridge
     this._drawRiver(ctx);
+
+    // Winding path & footsteps
     this._drawPath(ctx, palA, palB, frac);
+    for (const fs of this.footsteps) {
+      ctx.fillStyle = `rgba(255, 244, 210, ${Math.min(1, fs.life) * 0.55})`;
+      ctx.fillRect(Math.round(fs.x - 2), Math.round(fs.y - 1), 4, 3);
+    }
 
     // Props behind characters
     for (const prop of this.props) {
-      if (Math.abs(prop.x - this.cameraX) > w / z + 240) continue;
+      if (Math.abs(prop.x - this.cameraX) > w / z + 260) continue;
       if (prop.y <= this.playerY + 12) this._drawProp(ctx, prop);
     }
 
     // Chapter chests & signposts
     for (let i = 1; i <= this.chapters.length; i++) {
       const s = this.stops[i];
-      if (Math.abs(s.x - this.cameraX) > w / z + 200) continue;
+      if (Math.abs(s.x - this.cameraX) > w / z + 220) continue;
       const ch = this.chapters[i - 1];
       this._drawChestAndSign(ctx, s.x, s.y, ch, this.completedChapters.has(i - 1), this.currentStop === i);
     }
 
-    // Finale gift
+    // Finale giant gift
     const finStop = this.stops[this.stops.length - 1];
-    if (Math.abs(finStop.x - this.cameraX) < w / z + 250) {
+    if (Math.abs(finStop.x - this.cameraX) < w / z + 260) {
       this._drawFinaleGift(ctx, finStop.x + 56, finStop.y - 16);
     }
 
@@ -668,7 +812,7 @@ export class PixelWorld {
 
     // Props in front of characters
     for (const prop of this.props) {
-      if (Math.abs(prop.x - this.cameraX) > w / z + 240) continue;
+      if (Math.abs(prop.x - this.cameraX) > w / z + 260) continue;
       if (prop.y > this.playerY + 12) this._drawProp(ctx, prop);
     }
 
@@ -679,11 +823,20 @@ export class PixelWorld {
       }
     }
 
+    // Drifting soft cloud shadows across the meadow
+    for (const c of this.clouds) {
+      if (Math.abs(c.x - this.cameraX) > w / z + 200) continue;
+      ctx.fillStyle = 'rgba(20, 18, 36, 0.05)';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Living creatures: butterflies & birds
     this._drawButterflies(ctx, w / z);
     this._drawBirds(ctx, w / z);
 
-    // Easter egg sparks & speech bubbles
+    // Easter egg sparks & bubbles
     for (const s of this.burstSparks) {
       ctx.globalAlpha = Math.max(0, Math.min(1, s.life / 0.5));
       ctx.fillStyle = s.color;
@@ -707,9 +860,54 @@ export class PixelWorld {
 
     const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.78);
     vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    vig.addColorStop(1, 'rgba(18, 12, 24, 0.36)');
+    vig.addColorStop(1, 'rgba(18, 12, 24, 0.34)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, h);
+  }
+
+  _drawGroundPatches(ctx, viewSpan) {
+    for (const gp of this.groundPatches) {
+      if (Math.abs(gp.x - this.cameraX) > viewSpan + 180) continue;
+      const pal = SEASON_PALETTES[gp.season] || SEASON_PALETTES.winter;
+
+      if (gp.type === 'meadow') {
+        ctx.fillStyle = pal.patch;
+        ctx.globalAlpha = 0.42;
+        ctx.beginPath();
+        ctx.ellipse(gp.x, gp.y, gp.rx, gp.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else if (gp.type === 'pond') {
+        // Cozy pixel pond with shimmering water, reeds & swimming duck!
+        ctx.fillStyle = '#6c8a65';
+        ctx.beginPath();
+        ctx.ellipse(gp.x, gp.y, gp.rx + 4, gp.ry + 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#428ec7';
+        ctx.beginPath();
+        ctx.ellipse(gp.x, gp.y, gp.rx, gp.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Water shimmer
+        const sh = Math.sin(this._time * 2.2 + gp.seed) * 4;
+        ctx.fillStyle = '#8ad0ff';
+        ctx.fillRect(gp.x - 18 + sh, gp.y - 6, 14, 3);
+        ctx.fillRect(gp.x + 6 - sh, gp.y + 6, 12, 3);
+        // Cute little duck swimming back and forth
+        const dx = gp.x + Math.sin(this._time * 0.7 + gp.seed) * 20;
+        const dy = gp.y - 2 + Math.cos(this._time * 1.4 + gp.seed) * 3;
+        ctx.fillStyle = '#fff5d6';
+        ctx.fillRect(dx - 4, dy, 8, 5);
+        ctx.fillRect(dx + 1, dy - 4, 4, 4);
+        ctx.fillStyle = '#f28b30';
+        ctx.fillRect(dx + 5, dy - 2, 3, 2);
+        // Reeds on pond edge
+        ctx.fillStyle = '#3c6e3d';
+        ctx.fillRect(gp.x - gp.rx + 4, gp.y - 12, 2, 12);
+        ctx.fillRect(gp.x - gp.rx + 9, gp.y - 10, 2, 10);
+        ctx.fillStyle = '#6e472b';
+        ctx.fillRect(gp.x - gp.rx + 3, gp.y - 14, 4, 4);
+      }
+    }
   }
 
   _drawRiver(ctx) {
@@ -720,14 +918,12 @@ export class PixelWorld {
     ctx.fillRect(rx - 30, -260, 5, 1100);
     ctx.fillRect(rx + 25, -260, 5, 1100);
 
-    // Gentle ripples & water lilies
     ctx.fillStyle = '#7ac2fa';
     for (let y = -220; y < 820; y += 34) {
       const shimmer = Math.sin(this._time * 2.2 + y * 0.05) * 4;
       ctx.fillRect(rx - 14 + shimmer, y, 16, 3);
       ctx.fillRect(rx + 4 - shimmer, y + 16, 12, 3);
     }
-    // Water lilies
     for (const ly of [145, 360, 420]) {
       const bob = Math.sin(this._time * 1.8 + ly) * 2;
       ctx.fillStyle = '#3b8c4e';
@@ -736,8 +932,7 @@ export class PixelWorld {
       ctx.fillRect(rx - 10, ly + 1 + bob, 4, 4);
     }
 
-    // Cozy wooden bridge with warm corner lanterns
-    const by = this.baseY + Math.sin(5.5 * 1.05) * 58;
+    const by = this.baseY + Math.sin(5.5 * 1.05) * 56;
     ctx.fillStyle = '#6e4526';
     ctx.fillRect(rx - 40, by - 25, 80, 50);
     ctx.fillStyle = '#9c683f';
@@ -748,7 +943,6 @@ export class PixelWorld {
     ctx.fillRect(rx - 40, by - 27, 80, 5);
     ctx.fillRect(rx - 40, by + 22, 80, 5);
 
-    // Bridge corner warm lanterns
     for (const [lx, ly] of [[rx - 36, by - 27], [rx + 32, by - 27], [rx - 36, by + 20], [rx + 32, by + 20]]) {
       ctx.fillStyle = '#ffe38a';
       ctx.fillRect(lx, ly - 4, 5, 5);
@@ -779,7 +973,6 @@ export class PixelWorld {
     ctx.lineWidth = 36;
     ctx.stroke();
 
-    // Cozy cobblestone / stepping stones
     ctx.fillStyle = 'rgba(255,248,230,0.42)';
     for (let i = 0; i < this.stops.length - 1; i++) {
       const a = this.stops[i];
@@ -791,7 +984,6 @@ export class PixelWorld {
       }
     }
 
-    // Round festive plaza under finale gift
     const fin = this.stops[this.stops.length - 1];
     ctx.fillStyle = '#f2f6fc';
     ctx.beginPath();
@@ -822,12 +1014,12 @@ export class PixelWorld {
       const flicker = 0.72 + 0.28 * Math.sin(this._time * 3.5 + i * 1.4);
       const col = g.festive ? festiveColors[i % festiveColors.length] : '#ffe28a';
 
-      const glow = ctx.createRadialGradient(bx, by + 2, 1, bx, by + 2, 13);
-      glow.addColorStop(0, g.festive ? `rgba(255, 224, 135, ${0.55 * flicker})` : `rgba(255, 218, 120, ${0.6 * flicker})`);
-      glow.addColorStop(1, 'rgba(255, 218, 120, 0)');
+      const glow = ctx.createRadialGradient(bx, by + 2, 1, bx, by + 2, 14);
+      glow.addColorStop(0, `rgba(255, 220, 125, ${0.6 * flicker})`);
+      glow.addColorStop(1, 'rgba(255, 220, 125, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(bx, by + 2, 13, 0, Math.PI * 2);
+      ctx.arc(bx, by + 2, 14, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = col;
@@ -860,7 +1052,10 @@ export class PixelWorld {
   _drawProp(ctx, prop) {
     const pal = SEASON_PALETTES[prop.season] || SEASON_PALETTES.winter;
     const x = Math.round(prop.x);
-    const y = Math.round(prop.y);
+    const bounce = prop.bounceUntil && this._time < prop.bounceUntil
+      ? -Math.abs(Math.sin((prop.bounceUntil - this._time) * 14)) * 7
+      : 0;
+    const y = Math.round(prop.y + bounce);
     const sway = Math.sin(this._time * 1.7 + (prop.seed || 0)) * 1.6;
 
     if (prop.type === 'pine') {
@@ -893,7 +1088,6 @@ export class PixelWorld {
           ctx.closePath();
           ctx.fill();
         }
-        // Cozy glowing tree lights in winter
         if (prop.decorated) {
           const blink = 0.65 + 0.35 * Math.sin(this._time * 4 + layer * 2 + prop.seed);
           ctx.fillStyle = layer % 2 === 0 ? `rgba(255, 218, 102, ${blink})` : `rgba(255, 118, 136, ${blink})`;
@@ -901,12 +1095,11 @@ export class PixelWorld {
           ctx.fillRect(x + lw * 0.3 + sw * 0.5, ly - 5 * s, 3, 3);
         }
       }
-      // Golden star on top of the finale heart Christmas trees
       if (prop.starTop) {
         const topX = x + sway * 1.05;
         const topY = y - 10 * s - 2 * 13 * s - 19 * s;
         const glow = ctx.createRadialGradient(topX, topY, 1, topX, topY, 10);
-        glow.addColorStop(0, 'rgba(255, 226, 112, 0.75)');
+        glow.addColorStop(0, 'rgba(255, 226, 112, 0.78)');
         glow.addColorStop(1, 'rgba(255, 226, 112, 0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
@@ -928,8 +1121,132 @@ export class PixelWorld {
       ctx.strokeStyle = '#18141f';
       ctx.lineWidth = 2;
       ctx.strokeRect(x - 20 * s + sway * 0.6, y - 34 * s, 40 * s, 24 * s);
+    } else if (prop.type === 'bush') {
+      ctx.fillStyle = 'rgba(0,0,0,0.14)';
+      ctx.fillRect(x - 12, y + 3, 24, 5);
+      ctx.fillStyle = pal.bush;
+      ctx.fillRect(x - 12 + sway * 0.3, y - 7, 24, 12);
+      ctx.fillRect(x - 8 + sway * 0.4, y - 11, 16, 6);
+      ctx.strokeStyle = '#18141f';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 12 + sway * 0.3, y - 7, 24, 12);
+      if (prop.hasFlowers && prop.season !== 'winter') {
+        ctx.fillStyle = prop.season === 'autumn' ? '#f3b749' : '#ff9ebb';
+        ctx.fillRect(x - 6, y - 5, 3, 3);
+        ctx.fillRect(x + 4, y - 3, 3, 3);
+      } else if (prop.season === 'winter') {
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(x - 8, y - 11, 16, 4);
+      }
+    } else if (prop.type === 'fence') {
+      const posts = prop.len || 3;
+      ctx.fillStyle = '#7d502e';
+      ctx.fillRect(x, y - 8, posts * 18, 3);
+      ctx.fillRect(x, y - 2, posts * 18, 3);
+      for (let p = 0; p <= posts; p++) {
+        ctx.fillStyle = '#5c391e';
+        ctx.fillRect(x + p * 18 - 2, y - 12, 5, 16);
+      }
+    } else if (prop.type === 'coffee-table') {
+      // Cozy outdoor café table with two steaming coffee cups
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillRect(x - 14, y + 6, 28, 5);
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(x - 2, y - 4, 4, 11);
+      ctx.fillStyle = '#a36c42';
+      ctx.fillRect(x - 14, y - 8, 28, 6);
+      ctx.strokeStyle = '#18141f';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 14, y - 8, 28, 6);
+      // Two warm coffee cups + tiny steam
+      ctx.fillStyle = '#fff5e6';
+      ctx.fillRect(x - 8, y - 13, 5, 5);
+      ctx.fillRect(x + 3, y - 13, 5, 5);
+      const st = (this._time * 1.1) % 1;
+      ctx.fillStyle = `rgba(255,255,255,${(1 - st) * 0.6})`;
+      ctx.fillRect(x - 6, y - 16 - st * 8, 2, 2);
+      ctx.fillRect(x + 5, y - 16 - st * 8, 2, 2);
+    } else if (prop.type === 'picnic') {
+      // Checkered cozy picnic blanket + basket
+      ctx.fillStyle = '#d9534f';
+      ctx.fillRect(x - 22, y - 12, 44, 24);
+      ctx.fillStyle = '#fcf3de';
+      for (let gx = 0; gx < 4; gx++) {
+        for (let gy = 0; gy < 2; gy++) {
+          if ((gx + gy) % 2 === 0) ctx.fillRect(x - 22 + gx * 11, y - 12 + gy * 12, 11, 12);
+        }
+      }
+      ctx.strokeStyle = '#18141f';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 22, y - 12, 44, 24);
+      // Picnic basket
+      ctx.fillStyle = '#b57b43';
+      ctx.fillRect(x + 4, y - 9, 12, 9);
+      ctx.strokeRect(x + 4, y - 9, 12, 9);
+    } else if (prop.type === 'tent') {
+      // Cozy summer A-frame camping tent
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(x - 24, y + 10, 48, 7);
+      ctx.fillStyle = '#e07a5f';
+      ctx.beginPath();
+      ctx.moveTo(x - 22, y + 12);
+      ctx.lineTo(x, y - 22);
+      ctx.lineTo(x + 22, y + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#18141f';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#2d2336';
+      ctx.beginPath();
+      ctx.moveTo(x - 7, y + 12);
+      ctx.lineTo(x, y - 4);
+      ctx.lineTo(x + 7, y + 12);
+      ctx.closePath();
+      ctx.fill();
+    } else if (prop.type === 'pumpkins') {
+      for (const [ox, oy, r] of [[-10, 0, 6], [2, 3, 7], [12, -1, 5]]) {
+        ctx.fillStyle = '#e87a24';
+        ctx.beginPath();
+        ctx.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#18141f';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#3c6e3d';
+        ctx.fillRect(x + ox - 1, y + oy - r - 2, 2, 3);
+      }
+    } else if (prop.type === 'stump') {
+      ctx.fillStyle = '#6e472b';
+      ctx.fillRect(x - 8, y - 4, 16, 10);
+      ctx.fillStyle = '#c49a6c';
+      ctx.fillRect(x - 8, y - 6, 16, 4);
+      // Tiny red mushroom beside stump
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x + 11, y + 1, 3, 5);
+      ctx.fillStyle = '#d93848';
+      ctx.fillRect(x + 9, y - 2, 7, 4);
+    } else if (prop.type === 'sled') {
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(x - 14, y + 4, 28, 3);
+      ctx.fillStyle = '#c93b4b';
+      ctx.fillRect(x - 12, y - 2, 24, 5);
+      ctx.strokeStyle = '#18141f';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 12, y - 2, 24, 5);
+    } else if (prop.type === 'bunny') {
+      // Cute hopping bunny
+      const hop = Math.max(0, Math.sin(this._time * 3 + prop.seed)) * 5;
+      const by = y - hop;
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      ctx.fillRect(x - 5, y + 4, 10, 3);
+      ctx.fillStyle = prop.season === 'winter' ? '#ffffff' : '#d9c5b2';
+      ctx.fillRect(x - 5, by - 3, 10, 7);
+      ctx.fillRect(x - 3, by - 10, 2.5, 7);
+      ctx.fillRect(x + 1, by - 10, 2.5, 7);
+      ctx.fillStyle = '#18141f';
+      ctx.fillRect(x - 3, by - 1, 2, 2);
     } else if (prop.type === 'house') {
-      // Chimney + rising cozy smoke puffs
       ctx.fillStyle = '#6e473b';
       ctx.fillRect(x + 12, y - 34, 10, 18);
       ctx.strokeStyle = '#18141f';
@@ -946,7 +1263,6 @@ export class PixelWorld {
         ctx.fill();
       }
 
-      // Shadow & cottage body
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.fillRect(x - 32, y + 26, 68, 10);
       ctx.fillStyle = '#f5e7ce';
@@ -955,7 +1271,6 @@ export class PixelWorld {
       ctx.lineWidth = 2.5;
       ctx.strokeRect(x - 28, y - 6, 56, 34);
 
-      // Roof
       ctx.fillStyle = prop.season === 'winter' ? '#3d507d' : '#a84448';
       ctx.beginPath();
       ctx.moveTo(x - 36, y - 4);
@@ -973,12 +1288,16 @@ export class PixelWorld {
         ctx.lineTo(x + 26, y - 14);
         ctx.closePath();
         ctx.fill();
+        // Warm roof fairy lights
+        for (let lx = -24; lx <= 24; lx += 8) {
+          ctx.fillStyle = lx % 16 === 0 ? '#ffd666' : '#ff7b89';
+          ctx.fillRect(x + lx, y - 4, 3, 3);
+        }
       }
 
-      // Warm flickering amber windows + light spill
       const flicker = 0.85 + 0.15 * Math.sin(this._time * 4.5 + (prop.seed || 0));
       const winGlow = ctx.createRadialGradient(x, y + 10, 6, x, y + 10, 48);
-      winGlow.addColorStop(0, `rgba(255, 206, 102, ${0.32 * flicker})`);
+      winGlow.addColorStop(0, `rgba(255, 206, 102, ${0.34 * flicker})`);
       winGlow.addColorStop(1, 'rgba(255, 206, 102, 0)');
       ctx.fillStyle = winGlow;
       ctx.beginPath();
@@ -991,26 +1310,21 @@ export class PixelWorld {
       ctx.fillStyle = '#6e4228';
       ctx.fillRect(x - 5, y + 10, 10, 18);
     } else if (prop.type === 'cat') {
-      // Cute cozy black cat sitting near the cottage with wagging tail
       const tailWag = Math.sin(this._time * 3.5 + prop.seed) * 3;
       const blink = Math.sin(this._time * 1.3 + prop.seed) > 0.94;
       ctx.fillStyle = 'rgba(0,0,0,0.2)';
       ctx.fillRect(x - 6, y + 5, 13, 3);
-      // Tail
       ctx.strokeStyle = '#121218';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(x + 5, y + 3);
       ctx.quadraticCurveTo(x + 11, y - 2 + tailWag, x + 9, y - 7 + tailWag);
       ctx.stroke();
-      // Body & head
       ctx.fillStyle = '#121218';
       ctx.fillRect(x - 5, y - 2, 10, 8);
       ctx.fillRect(x - 4, y - 9, 8, 7);
-      // Ears
       ctx.fillRect(x - 4, y - 12, 2.5, 3);
       ctx.fillRect(x + 1.5, y - 12, 2.5, 3);
-      // Bright yellow eyes
       if (!blink) {
         ctx.fillStyle = '#ffe066';
         ctx.fillRect(x - 2.5, y - 7, 2, 2);
@@ -1044,26 +1358,22 @@ export class PixelWorld {
       ctx.strokeRect(x - 16, y - 4, 32, 5);
       ctx.strokeRect(x - 16, y - 11, 32, 5);
     } else if (prop.type === 'campfire') {
-      // Warm crackling campfire with glowing light & rising sparks
       const flick = 0.82 + 0.18 * Math.sin(this._time * 9 + prop.seed);
-      const glow = ctx.createRadialGradient(x, y - 4, 4, x, y - 4, 52);
+      const glow = ctx.createRadialGradient(x, y - 4, 4, x, y - 4, 54);
       glow.addColorStop(0, `rgba(255, 160, 64, ${0.52 * flick})`);
       glow.addColorStop(1, 'rgba(255, 160, 64, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(x, y - 4, 52, 0, Math.PI * 2);
+      ctx.arc(x, y - 4, 54, 0, Math.PI * 2);
       ctx.fill();
 
-      // Logs & stones
       ctx.fillStyle = '#593722';
       ctx.fillRect(x - 9, y, 18, 4);
       ctx.fillRect(x - 7, y + 2, 14, 4);
-      // Flame
       ctx.fillStyle = '#ff6b35';
       ctx.fillRect(x - 5, y - 9 * flick, 10, 10 * flick);
       ctx.fillStyle = '#ffd166';
       ctx.fillRect(x - 3, y - 6 * flick, 6, 7 * flick);
-      // Sparks
       for (let sp = 0; sp < 2; sp++) {
         const p = (this._time * 0.9 + sp * 0.5) % 1;
         ctx.fillStyle = `rgba(255, 224, 120, ${1 - p})`;
@@ -1089,17 +1399,23 @@ export class PixelWorld {
       ctx.fillRect(x - 3, y - 16, 2, 2);
       ctx.fillRect(x + 1, y - 16, 2, 2);
     } else if (prop.type === 'detail') {
-      if (prop.season === 'spring' || prop.season === 'spring-bloom' || prop.season === 'summer' || prop.season === 'summer-late') {
-        const colors = ['#ff85a2', '#ffe066', '#fff5d6', '#b8e0a8'];
+      if (prop.variant === 0 || prop.variant === 1) {
+        // Swaying pixel grass blades / pebbles
+        ctx.fillStyle = prop.season === 'winter' ? 'rgba(255,255,255,0.75)' : pal.bush;
+        ctx.fillRect(x + sway * 0.4, y - 3, 2, 5);
+        ctx.fillRect(x + 4 + sway * 0.3, y - 2, 2, 4);
+      } else if (prop.season === 'spring' || prop.season === 'spring-bloom' || prop.season === 'summer' || prop.season === 'summer-late') {
+        const colors = ['#ff85a2', '#ffe066', '#fff5d6', '#ffd166', '#b8e0a8'];
         ctx.fillStyle = colors[prop.variant];
         ctx.fillRect(x + sway * 0.4, y, 4, 4);
         ctx.fillRect(x + 6 + sway * 0.3, y + 3, 3, 3);
       } else if (prop.season === 'autumn' || prop.season === 'autumn-late') {
-        ctx.fillStyle = prop.variant === 0 ? '#d96b27' : prop.variant === 1 ? '#e6a23c' : '#a83c28';
+        ctx.fillStyle = prop.variant === 2 ? '#d96b27' : prop.variant === 3 ? '#e6a23c' : '#a83c28';
         ctx.fillRect(x, y, 5, 3);
+        ctx.fillRect(x + 5, y + 2, 4, 2);
       } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.7)';
-        ctx.fillRect(x, y, 6, 3);
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.fillRect(x, y, 7, 3);
       }
     }
   }
@@ -1223,11 +1539,9 @@ export class PixelWorld {
     const step = this.isWalking ? Math.sin(this.walkPhase) : 0;
     const idle = this.isWalking ? 0 : Math.sin(this._time * 3) * 1.1;
 
-    // Stand close together
     this._drawCharacter(ctx, x - 14, y + idle, this.config.couple.partner1, step);
     this._drawCharacter(ctx, x + 14, y - idle * 0.6, this.config.couple.partner2, -step);
 
-    // Subtle floating pixel heart between them when idle
     if (!this.isWalking) {
       const heartCycle = (this._time * 0.7) % 2.4;
       if (heartCycle < 1.2) {
@@ -1253,13 +1567,11 @@ export class PixelWorld {
     const legL = Math.round(step * 3);
     const legR = Math.round(-step * 3);
 
-    // Ground shadow
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.beginPath();
     ctx.ellipse(x, y + 12, 11, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Back hair layer for Аня (чёрные прямые волосы по лопатки)
     if (p.hairStyle === 'straight-long') {
       ctx.fillStyle = p.hairColor;
       ctx.fillRect(x - 10, y - 33, 20, 26);
@@ -1268,11 +1580,9 @@ export class PixelWorld {
       ctx.strokeRect(x - 10, y - 33, 20, 26);
     }
 
-    // Wide black pants & chunky alt boots
     ctx.fillStyle = p.pantsColor;
     ctx.fillRect(x - 7, y - 2 + Math.min(0, legL), 6, 10);
     ctx.fillRect(x + 1, y - 2 + Math.min(0, legR), 6, 10);
-    // Chunky platform/combat boots
     ctx.fillStyle = p.shoeColor;
     ctx.fillRect(x - 8, y + 6 + Math.min(0, legL), 7, 5);
     ctx.fillRect(x + 1, y + 6 + Math.min(0, legR), 7, 5);
@@ -1280,54 +1590,44 @@ export class PixelWorld {
     ctx.fillRect(x - 8, y + 10 + Math.min(0, legL), 7, 1.5);
     ctx.fillRect(x + 1, y + 10 + Math.min(0, legR), 7, 1.5);
 
-    // Oversized all-black alt torso
     ctx.fillStyle = p.shirtColor;
     ctx.fillRect(x - 9, y - 17, 18, 17);
     ctx.strokeStyle = '#07070a';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x - 9, y - 17, 18, 17);
 
-    // Subtle charcoal highlight & alt accessories (silver chain / choker / zipper)
     ctx.fillStyle = p.shirtAccent || '#2c2c38';
-    ctx.fillRect(x - 8, y - 16, 16, 2); // collar/hoodie rim
+    ctx.fillRect(x - 8, y - 16, 16, 2);
     if (p.outfitStyle === 'alt-hoodie') {
-      // Макс: оверсайз-худи / куртка, серебряная цепочка и карман-кенгуру
       ctx.fillStyle = p.shirtAccent;
       ctx.fillRect(x - 5, y - 8, 10, 6);
       ctx.fillStyle = p.metalColor || '#cfd6e3';
-      ctx.fillRect(x - 3, y - 14, 6, 1.5); // silver chain
+      ctx.fillRect(x - 3, y - 14, 6, 1.5);
       ctx.fillRect(x - 1, y - 12.5, 2, 2);
-      // Hoodie drawstrings
       ctx.fillStyle = '#3d3d4d';
       ctx.fillRect(x - 3, y - 14, 1, 5);
       ctx.fillRect(x + 2, y - 14, 1, 5);
     } else {
-      // Аня: чёрный оверсайз-свитер/пальто + серебряный кулон/чокер и многослойный низ
       ctx.fillStyle = p.metalColor || '#d4dbe8';
-      ctx.fillRect(x - 2, y - 15, 4, 1.5); // silver choker / pendant
+      ctx.fillRect(x - 2, y - 15, 4, 1.5);
       ctx.fillRect(x - 0.5, y - 13.5, 1.5, 2.5);
-      // Subtle pleated skirt / layered coat hem
       ctx.fillStyle = p.shirtAccent;
       ctx.fillRect(x - 9, y - 3, 18, 2);
     }
 
-    // Arms (long black sleeves)
     ctx.fillStyle = p.shirtColor;
     ctx.fillRect(x - 12, y - 15 + Math.round(step * 2), 3.5, 12);
     ctx.fillRect(x + 8.5, y - 15 - Math.round(step * 2), 3.5, 12);
-    // Silver bracelet/cuff hint
     ctx.fillStyle = p.shirtAccent;
     ctx.fillRect(x - 12, y - 5 + Math.round(step * 2), 3.5, 2);
     ctx.fillRect(x + 8.5, y - 5 - Math.round(step * 2), 3.5, 2);
 
-    // Head
     ctx.fillStyle = p.skinColor;
     ctx.fillRect(x - 8, y - 33, 16, 16);
     ctx.strokeStyle = '#18141f';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x - 8, y - 33, 16, 16);
 
-    // Eyes & soft blush
     ctx.fillStyle = '#16161f';
     ctx.fillRect(x - 5, y - 26, 2.5, 3);
     ctx.fillRect(x + 2.5, y - 26, 2.5, 3);
@@ -1335,29 +1635,19 @@ export class PixelWorld {
     ctx.fillRect(x - 7, y - 22, 3, 2);
     ctx.fillRect(x + 4, y - 22, 3, 2);
 
-    // Hair
     if (p.hairStyle === 'curly-voluminous') {
-      // Макс: чёрные объёмные кудрявые волосы
       ctx.fillStyle = p.hairColor;
       const puffs = [
-        [-10, -37, 7, 7],
-        [-5, -42, 8, 9],
-        [2, -42, 8, 9],
-        [5, -37, 7, 7],
-        [-11, -32, 5, 7],
-        [7, -32, 5, 7],
-        [-7, -36, 14, 7],
+        [-10, -37, 7, 7], [-5, -42, 8, 9], [2, -42, 8, 9],
+        [5, -37, 7, 7], [-11, -32, 5, 7], [7, -32, 5, 7], [-7, -36, 14, 7],
       ];
-      for (const [ox, oy, pw, ph] of puffs) {
-        ctx.fillRect(x + ox, y + oy, pw, ph);
-      }
+      for (const [ox, oy, pw, ph] of puffs) ctx.fillRect(x + ox, y + oy, pw, ph);
       ctx.fillStyle = p.hairHighlight;
       ctx.fillRect(x - 6, y - 40, 3, 3);
       ctx.fillRect(x + 1, y - 41, 3, 3);
       ctx.fillRect(x - 9, y - 34, 2, 2);
       ctx.fillRect(x + 6, y - 35, 2, 2);
     } else if (p.hairStyle === 'straight-long') {
-      // Аня: чёрные прямые волосы по лопатки
       ctx.fillStyle = p.hairColor;
       ctx.fillRect(x - 10, y - 36, 20, 6);
       ctx.fillRect(x - 10, y - 32, 3, 24);
@@ -1366,7 +1656,6 @@ export class PixelWorld {
       ctx.fillRect(x - 6, y - 35, 10, 2);
     }
 
-    // Name tag
     ctx.font = '700 10px "Pixelify Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = 'rgba(0,0,0,0.7)';
