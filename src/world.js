@@ -213,8 +213,8 @@ export class PixelWorld {
         });
       }
 
-      // Snowman in winter zones
-      if (season === 'winter' || season === 'spring-early') {
+      // Snowman in winter zones (outside finale heart clearing)
+      if ((season === 'winter' || season === 'spring-early') && i < this.stops.length - 1) {
         props.push({
           type: 'snowman',
           x: s.x + 88,
@@ -224,13 +224,15 @@ export class PixelWorld {
       }
 
       // Trees & cozy pines (with fairy lights in winter!)
-      for (let t = 0; t < 8; t++) {
+      // Around the finale stop, leave a clean clearing for the heart of Christmas trees
+      const isFinale = i === this.stops.length - 1;
+      for (let t = 0; t < (isFinale ? 3 : 8); t++) {
         const r1 = this._seeded(i * 31 + t * 7 + 1);
         const r2 = this._seeded(i * 31 + t * 7 + 2);
         const r3 = this._seeded(i * 31 + t * 7 + 3);
-        const tx = s.x - 160 + r1 * 340;
+        const tx = isFinale ? s.x - 175 + r1 * 85 : s.x - 160 + r1 * 340;
         const above = r2 > 0.48;
-        const ty = above ? s.y - 82 - r3 * 130 : s.y + 72 + r3 * 115;
+        const ty = above ? s.y - 90 - r3 * 130 : s.y + 82 + r3 * 115;
         props.push({
           type: season === 'winter' ? 'pine' : r3 > 0.52 ? 'pine' : 'tree',
           x: tx,
@@ -240,6 +242,33 @@ export class PixelWorld {
           decorated: season === 'winter' && t % 2 === 0,
           seed: i * 17 + t,
         });
+      }
+
+      // Heart made of glowing Christmas trees around the final 2027 gift!
+      if (isFinale) {
+        const cx = s.x + 56;
+        const cy = s.y - 6;
+        const treeCount = 18;
+        for (let k = 0; k < treeCount; k++) {
+          const angle = (k / treeCount) * Math.PI * 2;
+          // Parametric heart curve
+          const hx = 16 * Math.pow(Math.sin(angle), 3);
+          const hy = -(13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle));
+          const tx = cx + hx * 8.2;
+          const ty = cy + hy * 6.4;
+          // Keep a narrow entryway open on the left so Maks & Anya walk straight inside the heart
+          if (tx < cx - 80 && Math.abs(ty - s.y) < 34) continue;
+          props.push({
+            type: 'pine',
+            x: tx,
+            y: ty,
+            scale: 0.78,
+            season: 'winter',
+            decorated: true,
+            starTop: true,
+            seed: 500 + k * 13,
+          });
+        }
       }
 
       // Cozy ground details (grass tufts, flowers, mushrooms, pumpkins, glowing pebbles)
@@ -790,6 +819,20 @@ export class PixelWorld {
           ctx.fillRect(x - lw * 0.45 + sw * 0.5, ly - 2 * s, 3, 3);
           ctx.fillRect(x + lw * 0.3 + sw * 0.5, ly - 5 * s, 3, 3);
         }
+      }
+      // Golden star on top of the finale heart Christmas trees
+      if (prop.starTop) {
+        const topX = x + sway * 1.05;
+        const topY = y - 10 * s - 2 * 13 * s - 19 * s;
+        const glow = ctx.createRadialGradient(topX, topY, 1, topX, topY, 10);
+        glow.addColorStop(0, 'rgba(255, 226, 112, 0.75)');
+        glow.addColorStop(1, 'rgba(255, 226, 112, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(topX, topY, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe066';
+        ctx.fillRect(topX - 2, topY - 2, 4, 4);
       }
     } else if (prop.type === 'tree') {
       const s = prop.scale || 1;
