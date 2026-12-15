@@ -53,8 +53,32 @@ export const GAME_CONFIG = {
   // посмотреть финал сейчас. Перед вручением подарка поставим false!
   allowPreviewUnlock: true,
 
-  // Фоновая музыка (можно указать путь, например 'assets/audio/bg-music.mp3')
-  bgMusicUrl: null,
+  // Мини-плейлист (позже просто добавим пути к реальным mp3, например 'assets/audio/track1.mp3')
+  // Пока url: null, играет уютная встроенная мелодия-шкатулка
+  playlist: [
+    { title: 'Наш трек #1', artist: 'Добавим позже', url: null },
+    { title: 'Наш трек #2', artist: 'Добавим позже', url: null },
+    { title: 'Новогодний вайб', artist: 'Добавим позже', url: null },
+  ],
+
+  // Секретные пасхалки на карте (при нажатии на котика, костёр или снеговика)
+  easterEggs: {
+    cat: [
+      'Мурр~ вы самые классные 🖤',
+      'Кот одобряет ваш стиль!',
+      'Погладь меня ещё раз ✨',
+    ],
+    campfire: [
+      'Греемся у костра 🔥',
+      'Самое тёплое место — рядом с тобой',
+      'Искорки на удачу в 2027 ✨',
+    ],
+    snowman: [
+      'Холодно? Скорее обнимитесь! ☃️',
+      'С наступающим 2027 годом!',
+      'Снеговик передаёт привет ❄️',
+    ],
+  },
 
   // Вступительный диалог персонажей на карте
   introDialogue: 'Пойдём вспоминать наш 2026?',
@@ -120,6 +144,7 @@ export const CHAPTERS = [
     shortName: 'МАР',
     name: 'МАРТ',
     season: 'spring-early',
+    signLabel: 'Знакомство',
     title: 'Начало нашего знакомства',
     note: 'Тот самый март, с которого всё началось ✨',
     dialogue: 'Помнишь, как мы познакомились?',
@@ -152,6 +177,7 @@ export const CHAPTERS = [
     shortName: 'АПР',
     name: 'АПРЕЛЬ',
     season: 'spring',
+    signLabel: 'Прогулки',
     title: 'Первое тепло и смех',
     note: 'Становится теплее — и на улице, и рядом с тобой',
     dialogue: 'В апреле уже совсем весна!',
@@ -179,6 +205,7 @@ export const CHAPTERS = [
     shortName: 'МАЙ',
     name: 'МАЙ',
     season: 'spring-bloom',
+    signLabel: 'Закаты',
     title: 'Месяц цветения',
     note: 'Сирень, закаты и длинные вечера',
     dialogue: 'Май был таким красивым...',
@@ -206,6 +233,7 @@ export const CHAPTERS = [
     shortName: 'ИЮН',
     name: 'ИЮНЬ',
     season: 'summer',
+    signLabel: 'Наше лето',
     title: 'Начало нашего лета',
     note: 'Солнце, мороженое и белые ночи',
     dialogue: 'Ура, наконец-то лето!',
@@ -233,6 +261,7 @@ export const CHAPTERS = [
     shortName: 'ИЮЛ',
     name: 'ИЮЛЬ',
     season: 'summer',
+    signLabel: 'У воды',
     title: 'Самый жаркий месяц',
     note: 'Поездки, приключения и куча смешных кадров',
     dialogue: 'Июль — сплошные приключения!',
@@ -260,6 +289,7 @@ export const CHAPTERS = [
     shortName: 'АВГ',
     name: 'АВГУСТ',
     season: 'summer-late',
+    signLabel: 'Звёзды',
     title: 'Тёплый август',
     note: 'Звёздные ночи и последние летние вечера',
     dialogue: 'Не хочется отпускать лето...',
@@ -287,6 +317,7 @@ export const CHAPTERS = [
     shortName: 'СЕН',
     name: 'СЕНТЯБРЬ',
     season: 'autumn',
+    signLabel: 'Парк',
     title: 'Золотая осень',
     note: 'Тёплые кофты, какао и шуршащие листья',
     dialogue: 'Смотри, какие листья!',
@@ -314,6 +345,7 @@ export const CHAPTERS = [
     shortName: 'ОКТ',
     name: 'ОКТЯБРЬ',
     season: 'autumn',
+    signLabel: 'Уют дома',
     title: 'Уют под пледом',
     note: 'Дождь за окном, а рядом — самое тёплое место',
     dialogue: 'В октябре так уютно вместе',
@@ -341,6 +373,7 @@ export const CHAPTERS = [
     shortName: 'НОЯ',
     name: 'НОЯБРЬ',
     season: 'autumn-late',
+    signLabel: '1-й снег',
     title: 'Первый снег',
     note: 'Холодает, и уже чувствуется приближение зимы',
     dialogue: 'Кажется, скоро пойдёт снег!',
@@ -368,6 +401,7 @@ export const CHAPTERS = [
     shortName: 'ДЕК',
     name: 'ДЕКАБРЬ',
     season: 'winter',
+    signLabel: 'Новый год',
     title: 'Предновогоднее чудо',
     note: 'Гирлянды, мандарины и наш первый общий Новый год ✨',
     dialogue: 'Совсем скоро Новый год!',

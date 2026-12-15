@@ -1,16 +1,38 @@
 // ============================================================================
-// ЛЁГКИЕ ПИКСЕЛЬНЫЕ ЗВУКИ И ПЛЕЕР ГОЛОСОВЫХ СООБЩЕНИЙ
+// ПИКСЕЛЬНЫЕ ЗВУКИ, МИНИ-ПЛЕЕР ПЛЕЙЛИСТА И ПЛЕЕР ГОЛОСОВЫХ СООБЩЕНИЙ
 // ============================================================================
 
+const COZY_MELODIES = [
+  // Track 1: warm music-box lullaby
+  [392.0, 493.88, 587.33, 493.88, 440.0, 523.25, 659.25, 523.25],
+  // Track 2: dreamy autumn chord arpeggio
+  [329.63, 392.0, 493.88, 659.25, 587.33, 493.88, 392.0, 440.0],
+  // Track 3: cozy New Year chime
+  [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99],
+];
+
 export class SoundManager {
-  constructor(bgMusicUrl = null) {
+  constructor(playlist = []) {
     this.enabled = true;
     this.ctx = null;
-    this.bgAudio = bgMusicUrl ? new Audio(bgMusicUrl) : null;
-    if (this.bgAudio) {
-      this.bgAudio.loop = true;
-      this.bgAudio.volume = 0.35;
+    this.playlist = playlist;
+    this.trackIndex = 0;
+    this.musicPlaying = false;
+    this.bgAudio = null;
+    this._synthTimer = null;
+    this._synthStep = 0;
+    this._onTrackChange = null;
+  }
+
+  onTrackChange(cb) {
+    this._onTrackChange = cb;
+  }
+
+  getCurrentTrack() {
+    if (!this.playlist || this.playlist.length === 0) {
+      return { title: 'Уютная мелодия', artist: '', url: null };
     }
+    return this.playlist[this.trackIndex % this.playlist.length];
   }
 
   _ensureCtx() {
@@ -26,16 +48,75 @@ export class SoundManager {
 
   toggle() {
     this.enabled = !this.enabled;
-    if (this.bgAudio) {
-      if (this.enabled) this.bgAudio.play().catch(() => {});
-      else this.bgAudio.pause();
+    if (!this.enabled) {
+      this.pauseMusic();
+    } else if (this.musicPlaying) {
+      this.playMusic();
     }
     return this.enabled;
   }
 
+  toggleMusic() {
+    if (this.musicPlaying) {
+      this.pauseMusic();
+    } else {
+      this.enabled = true;
+      this.playMusic();
+    }
+    this._onTrackChange?.(this.getCurrentTrack(), this.musicPlaying);
+    return this.musicPlaying;
+  }
+
+  nextTrack() {
+    if (!this.playlist || this.playlist.length === 0) return;
+    this.trackIndex = (this.trackIndex + 1) % this.playlist.length;
+    this._synthStep = 0;
+    if (this.musicPlaying) {
+      this.pauseMusic();
+      this.playMusic();
+    }
+    this._onTrackChange?.(this.getCurrentTrack(), this.musicPlaying);
+  }
+
   startMusic() {
-    if (this.enabled && this.bgAudio) {
+    if (!this.enabled) return;
+    this.playMusic();
+    this._onTrackChange?.(this.getCurrentTrack(), this.musicPlaying);
+  }
+
+  playMusic() {
+    if (!this.enabled) return;
+    this.pauseMusic();
+    this.musicPlaying = true;
+    const track = this.getCurrentTrack();
+
+    if (track && track.url) {
+      this.bgAudio = new Audio(track.url);
+      this.bgAudio.loop = false;
+      this.bgAudio.volume = 0.36;
+      this.bgAudio.addEventListener('ended', () => this.nextTrack());
       this.bgAudio.play().catch(() => {});
+    } else {
+      // Gentle cozy music-box loop for prototype mode
+      const melody = COZY_MELODIES[this.trackIndex % COZY_MELODIES.length];
+      this._synthTimer = setInterval(() => {
+        if (!this.enabled || !this.musicPlaying) return;
+        const note = melody[this._synthStep % melody.length];
+        this._tone(note, 0.55, 'sine', 0.028);
+        this._synthStep++;
+      }, 620);
+    }
+  }
+
+  pauseMusic() {
+    this.musicPlaying = false;
+    if (this.bgAudio) {
+      this.bgAudio.pause();
+      this.bgAudio = null;
+    }
+    if (this._synthTimer) {
+      clearInterval(this._synthTimer);
+      this._synthTimer = null;
     }
   }
 
@@ -58,22 +139,45 @@ export class SoundManager {
   }
 
   playClick() {
-    this._tone(540, 0.07, 'square', 0.04);
+    this._tone(540, 0.07, 'square', 0.035);
   }
 
   playGiftOpen() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => this._tone(n, 0.28, 'triangle', 0.09, i * 0.09));
+    notes.forEach((n, i) => this._tone(n, 0.28, 'triangle', 0.08, i * 0.09));
   }
 
   playChestOpen() {
     const notes = [440, 554.37, 659.25, 880];
-    notes.forEach((n, i) => this._tone(n, 0.2, 'triangle', 0.07, i * 0.07));
+    notes.forEach((n, i) => this._tone(n, 0.2, 'triangle', 0.065, i * 0.07));
   }
 
   playPageFlip() {
-    this._tone(380, 0.06, 'sine', 0.05);
+    this._tone(380, 0.06, 'sine', 0.045);
     this._tone(520, 0.06, 'sine', 0.04, 0.04);
+  }
+
+  playHeartPop() {
+    this._tone(660, 0.09, 'sine', 0.06);
+    this._tone(880, 0.14, 'triangle', 0.06, 0.05);
+  }
+
+  playEasterEgg(type) {
+    if (type === 'cat') {
+      // Cute soft meow chime
+      this._tone(740, 0.12, 'sine', 0.055);
+      this._tone(920, 0.16, 'sine', 0.05, 0.09);
+      this._tone(680, 0.18, 'sine', 0.04, 0.2);
+    } else if (type === 'campfire') {
+      // Cozy warm crackle pops
+      this._tone(240, 0.05, 'triangle', 0.05);
+      this._tone(360, 0.06, 'triangle', 0.045, 0.06);
+      this._tone(520, 0.07, 'sine', 0.04, 0.13);
+    } else {
+      // Winter snowman jingle
+      this._tone(880, 0.1, 'triangle', 0.05);
+      this._tone(1046.5, 0.14, 'triangle', 0.05, 0.08);
+    }
   }
 }
 
@@ -146,7 +250,6 @@ export class VoicePlayer {
     if (this.audio) {
       this.audio.play().catch(() => {});
     } else {
-      // Demo playback animation for prototype mode
       this.demoProgress = 0;
       clearInterval(this.demoTimer);
       this.demoTimer = setInterval(() => {

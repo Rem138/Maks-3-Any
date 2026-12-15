@@ -539,8 +539,46 @@ body {
   top: max(12px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
   z-index: 15;
+  max-width: calc(100% - 170px);
+}
+
+.mini-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(31, 23, 40, 0.92);
+  color: #fff6e5;
+  border: 2px solid #5b4a69;
+  box-shadow: 3px 3px 0 #120c18;
+  padding: 5px 8px;
+}
+
+.mini-player__btn {
+  width: 24px;
+  height: 24px;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid #231a24;
+  font-size: 10px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.mini-player__title {
+  font-family: var(--font-pixel-body);
+  font-size: 12px;
+  color: #ffe8b3;
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chapter-banner {
@@ -954,11 +992,59 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-family: var(--font-hand);
   font-size: 20px;
   color: #6c6a61;
   border-top: 1px dashed #d4cbb3;
   padding-top: 8px;
+}
+
+.polaroid-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.polaroid-heart-btn {
+  position: relative;
+  background: #fff4e0;
+  border: 2px solid #231a24;
+  box-shadow: 2px 2px 0 #231a24;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.polaroid-heart-btn:active {
+  transform: scale(0.9);
+}
+
+.polaroid-heart-btn--liked {
+  background: #ffe0e6;
+}
+
+.floating-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 90;
+  font-size: 16px;
+  animation: heart-rise 0.95s ease-out forwards;
+}
+
+@keyframes heart-rise {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), var(--dy, -90px)) scale(1.25);
+  }
 }
 
 .polaroid-nav {
@@ -1049,6 +1135,15 @@ body {
    ============================================================================ */
 #screen-finale {
   z-index: 40;
+}
+
+.fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 44;
 }
 
 .finale-stage {
@@ -1265,6 +1360,11 @@ body {
 @media (max-width: 680px) {
   .hud-progress {
     width: 148px;
+  }
+
+  .mini-player__title {
+    max-width: 72px;
+    font-size: 11px;
   }
 
   .hud-progress__header {

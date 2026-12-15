@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR-открытка для печати — Максим ♥ Аня</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #281d38 0%, #120d1f 100%);
+      font-family: 'Caveat', cursive;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      gap: 20px;
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(31, 23, 40, 0.92);
+      border: 3px solid #5b4a69;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #f6c453;
+    }
+
+    .controls input {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 14px;
+      border: 2px solid #231a24;
+      background: #fcf3de;
+      color: #231a24;
+      font-family: monospace;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      padding: 11px 12px;
+      border: 3px solid #231a24;
+      background: #f6c453;
+      color: #231a24;
+      box-shadow: 3px 3px 0 #120c18;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .btn--dark {
+      background: #2e243a;
+      color: #fff6e5;
+    }
+
+    /* Printable Gift Card (size ~9x12 cm) */
+    .card {
+      width: 340px;
+      background: #ffffff;
+      color: #1c1622;
+      border: 4px solid #1c1622;
+      box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.4);
+      padding: 26px 24px 22px;
+      text-align: center;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 2px dashed #d6c5a3;
+      pointer-events: none;
+    }
+
+    .card__to {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.05;
+    }
+
+    .card__from {
+      font-size: 22px;
+      color: #6b5f66;
+      margin: 2px 0 16px;
+    }
+
+    .card__qr-wrap {
+      display: inline-block;
+      padding: 10px;
+      border: 3px solid #1c1622;
+      background: #fff;
+    }
+
+    .card__qr {
+      width: 210px;
+      height: 210px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .card__hint {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      line-height: 1.6;
+      color: #c93b4b;
+      margin: 18px 0 6px;
+    }
+
+    .card__year {
+      font-size: 21px;
+      color: #554c54;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .controls {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none;
+        margin: 24px auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <label for="url-input">ССЫЛКА ДЛЯ QR-КОДА (МОЖНО ЗАМЕНИТЬ НА СВОЙ ДОМЕН):</label>
+    <input id="url-input" type="text" value="https://rem138.github.io/Maks-3-Any/" />
+    <div class="controls-row">
+      <button class="btn" id="btn-print" type="button">🖨 РАСПЕЧАТАТЬ / PDF</button>
+      <a class="btn btn--dark" href="index.html">◀ К ИГРЕ</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <p class="card__to">Для Ани</p>
+    <p class="card__from">от Максима ♥</p>
+    <div class="card__qr-wrap">
+      <img id="qr-img" class="card__qr" alt="QR-код на подарок" />
+    </div>
+    <p class="card__hint">ОТСКАНИРУЙ КАМЕРОЙ<br />И НАЖМИ НА ПОДАРОК 🎁</p>
+    <p class="card__year">Наш 2026 • С Новым годом!</p>
+  </div>
+
+  <script>
+    const input = document.getElementById('url-input');
+    const img = document.getElementById('qr-img');
+
+    function updateQR() {
+      const url = input.value.trim() || 'https://rem138.github.io/Maks-3-Any/';
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=8&color=1c1622&bgcolor=ffffff&data=${encodeURIComponent(url)}`;
+    }
+
+    input.addEventListener('input', updateQR);
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    updateQR();
+  </script>
+</body>
+</html>

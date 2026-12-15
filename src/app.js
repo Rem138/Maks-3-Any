@@ -1,6 +1,7 @@
 import { GAME_CONFIG, CHAPTERS } from './data.js';
 import { PixelWorld } from './world.js';
 import { SoundManager, VoicePlayer } from './audio.js';
+import { PixelFireworks } from './fireworks.js';
 
 // ============================================================================
 // УТИЛИТЫ ДАТ И ВОСПОМИНАНИЙ
@@ -40,7 +41,9 @@ function getAllMemories() {
 // ============================================================================
 const allMemories = getAllMemories();
 const viewedDays = new Set(); // key: `${chapterId}-${day}`
-const sound = new SoundManager(GAME_CONFIG.bgMusicUrl);
+const likedMemories = new Set(JSON.parse(localStorage.getItem('pixel-year-likes') || '[]'));
+const sound = new SoundManager(GAME_CONFIG.playlist);
+const fireworks = new PixelFireworks(document.getElementById('fireworks-canvas'));
 
 // DOM refs
 const screens = {
@@ -98,6 +101,7 @@ const world = new PixelWorld(canvas, GAME_CONFIG, CHAPTERS, {
   onOpenChapter: (chIdx) => openCalendarModal(chIdx),
   onOpenFinale: () => tryOpenFinale(),
   onFlyoverTick: (progress) => handleFlyoverTick(progress),
+  onEasterEgg: (type) => sound.playEasterEgg(type),
 });
 world.start();
 
@@ -143,11 +147,20 @@ giftBtn.addEventListener('click', () => {
 // ============================================================================
 const btnSoundTitle = document.getElementById('btn-sound-title');
 const btnSoundMap = document.getElementById('btn-sound-map');
+const btnMusicToggle = document.getElementById('btn-music-toggle');
+const btnMusicNext = document.getElementById('btn-music-next');
+const miniPlayerTitle = document.getElementById('mini-player-title');
 
 function syncSoundButtons() {
   btnSoundTitle.textContent = sound.enabled ? '🔊 ЗВУК: ВКЛ' : '🔇 ЗВУК: ВЫКЛ';
   btnSoundMap.textContent = sound.enabled ? '🔊' : '🔇';
+  btnMusicToggle.textContent = sound.musicPlaying ? '❚❚' : '▶';
+  const track = sound.getCurrentTrack();
+  miniPlayerTitle.textContent = track ? track.title : 'Музыка';
 }
+
+sound.onTrackChange(() => syncSoundButtons());
+syncSoundButtons();
 
 btnSoundTitle.addEventListener('click', () => {
   sound.toggle();
@@ -155,6 +168,15 @@ btnSoundTitle.addEventListener('click', () => {
 });
 btnSoundMap.addEventListener('click', () => {
   sound.toggle();
+  syncSoundButtons();
+});
+btnMusicToggle.addEventListener('click', () => {
+  sound.toggleMusic();
+  syncSoundButtons();
+});
+btnMusicNext.addEventListener('click', () => {
+  sound.playClick();
+  sound.nextTrack();
   syncSoundButtons();
 });
 
@@ -376,6 +398,52 @@ const polaroidDate = document.getElementById('polaroid-date');
 const polaroidCounter = document.getElementById('polaroid-counter');
 const polaroidNav = document.getElementById('polaroid-nav');
 const polaroidNavHint = document.getElementById('polaroid-nav-hint');
+const btnPolaroidHeart = document.getElementById('btn-polaroid-heart');
+const polaroidHeartIcon = document.getElementById('polaroid-heart-icon');
+
+function getActiveMemoryKey() {
+  if (!activeMemoryDay) return '';
+  return `${activeMemoryDay.ch.id}-${activeMemoryDay.day}-${activeMemoryItemIdx}`;
+}
+
+function spawnHeartBurst(originEl) {
+  const rect = originEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const icons = ['❤️', '💖', '✨', '🖤', '💗'];
+  for (let i = 0; i < 11; i++) {
+    const el = document.createElement('span');
+    el.className = 'floating-heart';
+    el.textContent = icons[i % icons.length];
+    el.style.left = `${cx}px`;
+    el.style.top = `${cy}px`;
+    el.style.setProperty('--dx', `${(Math.random() - 0.5) * 120}px`);
+    el.style.setProperty('--dy', `${-60 - Math.random() * 85}px`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 980);
+  }
+}
+
+btnPolaroidHeart.addEventListener('click', () => {
+  const key = getActiveMemoryKey();
+  if (!key) return;
+  if (likedMemories.has(key)) {
+    likedMemories.delete(key);
+    sound.playClick();
+  } else {
+    likedMemories.add(key);
+    sound.playHeartPop();
+    spawnHeartBurst(btnPolaroidHeart);
+  }
+  localStorage.setItem('pixel-year-likes', JSON.stringify([...likedMemories]));
+  updatePolaroidHeartUI();
+});
+
+function updatePolaroidHeartUI() {
+  const liked = likedMemories.has(getActiveMemoryKey());
+  polaroidHeartIcon.textContent = liked ? '❤️' : '🤍';
+  btnPolaroidHeart.classList.toggle('polaroid-heart-btn--liked', liked);
+}
 
 function openMemoryModal(ch, day) {
   activeMemoryDay = { ch, day };
@@ -411,6 +479,7 @@ function renderMemoryItem() {
   polaroidCaption.textContent = item.caption || '';
   polaroidDate.textContent = formatRuDate(GAME_CONFIG.year, ch.monthIndex, day);
   polaroidCounter.textContent = items.length > 1 ? `${activeMemoryItemIdx + 1}/${items.length}` : '';
+  updatePolaroidHeartUI();
 
   if (items.length > 1) {
     polaroidNav.hidden = false;
@@ -542,6 +611,7 @@ function showFinaleStage(stageName) {
 
 function startFinaleSequence() {
   showScreen('finale');
+  fireworks.start();
   startFlyoverStage();
 }
 
@@ -681,6 +751,7 @@ function startCreditsStage() {
 
 document.getElementById('btn-replay').addEventListener('click', () => {
   sound.playClick();
+  fireworks.stop();
   world.setMode('map');
   showScreen('map');
   updateMapHud();

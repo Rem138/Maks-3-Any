@@ -80,8 +80,13 @@
         </div>
       </aside>
 
-      <!-- Top-right quick controls -->
+      <!-- Top-right quick controls & cozy mini-player -->
       <div class="hud-controls">
+        <div class="mini-player" id="mini-player">
+          <button class="mini-player__btn" id="btn-music-toggle" type="button" title="Музыка">▶</button>
+          <span class="mini-player__title" id="mini-player-title">Наш трек #1</span>
+          <button class="mini-player__btn" id="btn-music-next" type="button" title="Следующий трек">⏭</button>
+        </div>
         <button id="btn-sound-map" class="px-btn px-btn--dark px-btn--icon" type="button" title="Звук">🔊</button>
         <button id="btn-overview" class="px-btn px-btn--dark px-btn--sm" type="button" title="Весь год">🗺 КАРТА</button>
       </div>
@@ -152,7 +157,12 @@
             <p class="polaroid-caption" id="polaroid-caption"></p>
             <div class="polaroid-meta">
               <span class="polaroid-date" id="polaroid-date"></span>
-              <span class="polaroid-counter" id="polaroid-counter"></span>
+              <div class="polaroid-meta-right">
+                <span class="polaroid-counter" id="polaroid-counter"></span>
+                <button class="polaroid-heart-btn" id="btn-polaroid-heart" type="button" aria-label="Нравится">
+                  <span class="polaroid-heart-icon" id="polaroid-heart-icon">🤍</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -185,6 +195,7 @@
 
     <!-- SCREEN 4: FINALE SEQUENCE -->
     <section id="screen-finale" class="screen" aria-label="Финал">
+      <canvas id="fireworks-canvas" class="fireworks-canvas" aria-hidden="true"></canvas>
       <!-- Stage 1: Map Flyover -->
       <div class="finale-stage" id="finale-flyover" hidden>
         <div class="flyover-title" id="flyover-title">Весь наш 2026 — на одной карте</div>

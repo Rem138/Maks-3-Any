@@ -147,6 +147,11 @@ export class PixelWorld {
     this.birds = this._generateBirds(6);
     this.butterflies = this._generateButterflies(10);
 
+    // Interactive easter egg popups & spark bursts
+    this.eggBubbles = [];
+    this.burstSparks = [];
+    this.eggCounters = { cat: 0, campfire: 0, snowman: 0 };
+
     this._time = 0;
     this._lastTs = 0;
     this._raf = null;
@@ -381,8 +386,57 @@ export class PixelWorld {
       if (Math.hypot(worldPt.x - (fin.x + 56), worldPt.y - (fin.y - 16)) < 62) {
         if (this.currentStop === this.stops.length - 1) this.callbacks.onOpenFinale?.();
         else this.goToStop(this.stops.length - 1, true);
+        return;
+      }
+
+      // Check secret easter eggs: cat, campfire, snowman
+      for (const prop of this.props) {
+        if (prop.type !== 'cat' && prop.type !== 'campfire' && prop.type !== 'snowman') continue;
+        if (Math.hypot(worldPt.x - prop.x, worldPt.y - prop.y) < 34) {
+          this._triggerEasterEgg(prop);
+          return;
+        }
       }
     });
+  }
+
+  _triggerEasterEgg(prop) {
+    const phrases = this.config.easterEggs?.[prop.type] || ['✨'];
+    const idx = this.eggCounters[prop.type] % phrases.length;
+    this.eggCounters[prop.type]++;
+    const text = phrases[idx];
+
+    prop.bounceUntil = this._time + 0.45;
+    this.eggBubbles.push({
+      x: prop.x,
+      y: prop.y - 34,
+      text,
+      life: 2.8,
+      maxLife: 2.8,
+    });
+
+    // Spawn cute sparks / hearts from the prop
+    const colors = prop.type === 'cat'
+      ? ['#ff758f', '#ffb3c6', '#ffe066']
+      : prop.type === 'campfire'
+      ? ['#ff6b35', '#ffd166', '#fff3b0']
+      : ['#ffffff', '#bde0fe', '#ffe066'];
+
+    for (let i = 0; i < 12; i++) {
+      const ang = -Math.PI * (0.15 + Math.random() * 0.7);
+      const spd = 28 + Math.random() * 55;
+      this.burstSparks.push({
+        x: prop.x,
+        y: prop.y - 8,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.75 + Math.random() * 0.4,
+        color: colors[i % colors.length],
+        size: prop.type === 'cat' ? 4 : 3,
+      });
+    }
+
+    this.callbacks.onEasterEgg?.(prop.type);
   }
 
   resize() {
@@ -470,6 +524,20 @@ export class PixelWorld {
     for (const b of this.birds) {
       b.x += b.speed * dt;
       if (b.x > this.worldWidth) b.x = -60;
+    }
+
+    // Update easter egg bubbles & burst sparks
+    for (let i = this.eggBubbles.length - 1; i >= 0; i--) {
+      this.eggBubbles[i].life -= dt;
+      if (this.eggBubbles[i].life <= 0) this.eggBubbles.splice(i, 1);
+    }
+    for (let i = this.burstSparks.length - 1; i >= 0; i--) {
+      const s = this.burstSparks[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 40 * dt;
+      s.life -= dt;
+      if (s.life <= 0) this.burstSparks.splice(i, 1);
     }
 
     if (this.mode === 'flyover') {
@@ -614,6 +682,19 @@ export class PixelWorld {
     // Living creatures: butterflies & birds
     this._drawButterflies(ctx, w / z);
     this._drawBirds(ctx, w / z);
+
+    // Easter egg sparks & speech bubbles
+    for (const s of this.burstSparks) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, s.life / 0.5));
+      ctx.fillStyle = s.color;
+      ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
+    }
+    ctx.globalAlpha = 1;
+    for (const eb of this.eggBubbles) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, eb.life / 0.45));
+      this._drawDialogueBubble(ctx, eb.x, eb.y, eb.text);
+    }
+    ctx.globalAlpha = 1;
 
     ctx.restore();
 
@@ -1085,19 +1166,22 @@ export class PixelWorld {
     ctx.textAlign = 'center';
     ctx.fillText(ch.name, cx, cy + 30);
 
-    // Wooden signpost
-    const px = sx + 104;
-    const py = sy - 12;
+    // Wooden signpost with real location/event label
+    const px = sx + 108;
+    const py = sy - 10;
+    const label = ch.signLabel || ch.shortName;
+    ctx.font = '700 9px "Pixelify Sans", sans-serif';
+    const lw = Math.max(46, Math.min(86, ctx.measureText(label).width + 14));
     ctx.fillStyle = '#6e472b';
     ctx.fillRect(px - 2, py - 8, 4, 24);
     ctx.fillStyle = '#fdf5df';
-    ctx.fillRect(px - 18, py - 24, 36, 18);
+    ctx.fillRect(Math.round(px - lw / 2), py - 26, Math.round(lw), 19);
     ctx.strokeStyle = '#18141f';
     ctx.lineWidth = 2;
-    ctx.strokeRect(px - 18, py - 24, 36, 18);
-    ctx.fillStyle = '#362c28';
-    ctx.fillRect(px - 12, py - 19, 24, 2);
-    ctx.fillRect(px - 12, py - 14, 18, 2);
+    ctx.strokeRect(Math.round(px - lw / 2), py - 26, Math.round(lw), 19);
+    ctx.fillStyle = '#2c2128';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, px, py - 13, lw - 6);
   }
 
   _drawFinaleGift(ctx, gx, gy) {
