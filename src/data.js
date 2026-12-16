@@ -144,7 +144,7 @@ export const CHAPTERS = [
         {
           type: 'image',
           src: 'assets/media/2026-03_01.jpg',
-          caption: 'Наше самое первое общение в марте 2026 — кто бы знал, в какую красивую историю это превратится ✨',
+          caption: 'всё началось с того, как ты меня ненавидела, а в итоге мы друг друга полюбили',
         },
       ],
     },
@@ -157,7 +157,7 @@ export const CHAPTERS = [
     season: 'spring',
     signLabel: '03.04 💋',
     title: 'Первая прогулка и первый поцелуй',
-    note: 'Апрель, который навсегда в сердечке — особенно 03.04 💋',
+    note: 'Апрель, который навсегда в сердце — особенно 03.04 💋',
     dialogue: '03.04 — наш первый поцелуй ❤️',
     hasKissScene: true,
     voice: { enabled: false, url: null, duration: '0:00' },
@@ -184,7 +184,7 @@ export const CHAPTERS = [
         {
           type: 'video',
           src: 'assets/media/2026-04-03_02.mp4',
-          caption: '03.04.2026 — наш особенный момент ✨',
+          caption: 'тут мы смешные',
           specialKiss: true,
         },
       ],
@@ -206,7 +206,7 @@ export const CHAPTERS = [
         {
           type: 'image',
           src: 'assets/media/2026-05_01.jpg',
-          caption: 'Поездка на дачу в мае — свежий воздух, весна и мы вдвоём 🌿',
+          caption: 'моя любимая фотка с тобой',
         },
       ],
       20: [
@@ -218,7 +218,7 @@ export const CHAPTERS = [
         {
           type: 'video',
           src: 'assets/media/2026-05_03.mp4',
-          caption: 'Ещё один любимый майский момент ✨',
+          caption: 'тут мы очень нишевые',
         },
       ],
     },
@@ -293,12 +293,12 @@ export const CHAPTERS = [
         {
           type: 'image',
           src: 'assets/media/2026-08_01.jpg',
-          caption: 'Август — важный и очень душевный день: знакомство с мамой 💛',
+          caption: 'мы с тобой в острове мечты',
         },
         {
           type: 'video',
           src: 'assets/media/2026-08_02.mp4',
-          caption: 'Тёплый августовский момент на память 🎬',
+          caption: 'знакомство с моей матушкой',
         },
       ],
     },
@@ -319,7 +319,7 @@ export const CHAPTERS = [
         {
           type: 'video',
           src: 'assets/media/2026-09_01.mp4',
-          caption: 'Пусть даже в самые прохладные осенние дни нам всегда будет тепло и весело вдвоём 🍂❤️',
+          caption: 'усатые хрюграф и масик',
         },
       ],
     },
@@ -340,7 +340,7 @@ export const CHAPTERS = [
         {
           type: 'image',
           src: 'assets/media/2026-10_01.jpg',
-          caption: 'Пусть в твоей жизни всегда будет столько же света и тепла, сколько ты даришь мне каждый день ✨',
+          caption: 'полгода',
         },
       ],
       24: [
@@ -368,14 +368,14 @@ export const CHAPTERS = [
         {
           type: 'image',
           src: 'assets/media/2026-11_01.jpg',
-          caption: 'Желаю, чтобы мы всегда оставались друг для друга самым тёплым и родным местом ❄️❤️',
+          caption: 'одно лицо',
         },
       ],
       26: [
         {
           type: 'image',
           src: 'assets/media/2026-11_02.jpg',
-          caption: 'Пусть впереди нас ждёт ещё больше счастливых дней, улыбок и сбывшихся желаний ✨',
+          caption: 'а вот тут мы пришли к твоим братьям и сёстрам',
         },
       ],
     },
