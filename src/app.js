@@ -458,14 +458,11 @@ document.querySelectorAll('[data-close-modal]').forEach((el) => {
 });
 
 // ============================================================================
-// ФИНАЛ И ТАЙМЕР ДО 01.01.2027 00:00
+// ФИНАЛ И ТАЙМЕР ДО 01.01.2027 00:00 (БЕЗ ПРЕДПРОСМОТРА)
 // ============================================================================
 const lockCountdownEl = document.getElementById('lock-countdown');
-const btnPreviewUnlock = document.getElementById('btn-preview-unlock');
 
 function isFinaleUnlocked() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('preview') === '1') return true;
   return Date.now() >= new Date(GAME_CONFIG.unlockDateISO).getTime();
 }
 
@@ -492,15 +489,9 @@ function tryOpenFinale() {
     updateCountdownText();
     clearInterval(countdownTimer);
     countdownTimer = setInterval(updateCountdownText, 1000);
-    btnPreviewUnlock.hidden = !GAME_CONFIG.allowPreviewUnlock;
     modals.lock.hidden = false;
   }
 }
-
-btnPreviewUnlock.addEventListener('click', () => {
-  closeModal('lock');
-  startFinaleSequence();
-});
 
 // ============================================================================
 // ПОСЛЕДОВАТЕЛЬНОСТЬ ФИНАЛА (5 ЭТАПОВ)

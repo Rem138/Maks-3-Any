@@ -44,11 +44,9 @@ export const GAME_CONFIG = {
   year: 2026,
   titleSubtitle: 'ИГРА О НАШЕМ 2026',
 
-  // Точное время открытия финального подарка: 01.01.2027 00:00
+  // Точное время открытия финального подарка: 01.01.2027 00:00 (без предпросмотра!)
   unlockDateISO: '2027-01-01T00:00:00',
-
-  // Оставляем предпросмотр на время проверки; перед вручением поставим false
-  allowPreviewUnlock: true,
+  allowPreviewUnlock: false,
 
   playlist: [
     { title: 'Наш трек #1', artist: 'Добавим позже', url: null },
