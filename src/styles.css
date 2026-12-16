@@ -1106,6 +1106,128 @@ body {
 }
 
 /* ============================================================================
+   ANIMATED MONTH MEMORY DECK (SHUFFLEABLE PHOTO & VIDEO STACK)
+   ============================================================================ */
+.deck-shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid #231a24;
+  box-shadow: 10px 10px 0 #100a14, 0 0 42px rgba(255, 210, 125, 0.16);
+  padding: 18px 18px 16px;
+}
+
+.deck-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.deck-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.deck-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#deck-month-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(16px, 4.4vw, 24px);
+  color: var(--red);
+}
+
+.deck-year {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: #6b6575;
+}
+
+.deck-note {
+  margin: 4px 0 0;
+  font-family: var(--font-hand);
+  font-size: clamp(20px, 4vw, 24px);
+  color: #362c3a;
+  line-height: 1.15;
+}
+
+.deck-stage {
+  position: relative;
+  padding: 12px 6px 8px;
+}
+
+.deck-stack-bg {
+  position: absolute;
+  inset: 14px 12px 10px;
+  background: #f2e7cc;
+  border: 3px solid #231a24;
+  pointer-events: none;
+}
+
+.deck-stack-bg--1 { transform: rotate(2.1deg); opacity: 0.8; }
+.deck-stack-bg--2 { transform: rotate(-2.5deg); opacity: 0.55; }
+
+.polaroid-card--fly-next { animation: card-fly-next 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+.polaroid-card--fly-prev { animation: card-fly-prev 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+.polaroid-card--shuffle { animation: card-shuffle-pop 0.52s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes card-fly-next {
+  0% { opacity: 0; transform: translateX(65px) rotate(6deg) scale(0.92); }
+  100% { opacity: 1; transform: translateX(0) rotate(-0.6deg) scale(1); }
+}
+
+@keyframes card-fly-prev {
+  0% { opacity: 0; transform: translateX(-65px) rotate(-6deg) scale(0.92); }
+  100% { opacity: 1; transform: translateX(0) rotate(-0.6deg) scale(1); }
+}
+
+@keyframes card-shuffle-pop {
+  0% { opacity: 0; transform: translateY(-28px) rotate(-10deg) scale(0.84); }
+  55% { opacity: 1; transform: translateY(4px) rotate(2.5deg) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) rotate(-0.6deg) scale(1); }
+}
+
+.deck-dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 12px 0 10px;
+}
+
+.deck-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #231a24;
+  background: #e6d7b5;
+  cursor: pointer;
+  padding: 0;
+}
+
+.deck-dot--active { background: var(--red); transform: scale(1.18); }
+
+.deck-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================================
    MODAL: FINALE LOCK DIALOG
    ============================================================================ */
 .lock-dialog {

@@ -101,76 +101,64 @@
       <!-- Bottom action bar -->
       <div class="hud-bottom">
         <button id="btn-prev-stop" class="px-btn px-btn--dark px-btn--sm" type="button" hidden>◀ НАЗАД</button>
-        <button id="btn-kiss-scene" class="px-btn px-btn--pink" type="button" hidden>💋 03.04 ПОЦЕЛУЙ</button>
         <button id="btn-open-chest" class="px-btn px-btn--mint" type="button" hidden>📦 ОТКРЫТЬ МЕСЯЦ</button>
         <button id="btn-next-stop" class="px-btn px-btn--yellow" type="button">▶ В ПУТЬ: МАРТ</button>
       </div>
     </section>
 
-    <!-- MODAL: MONTH CALENDAR -->
-    <div id="modal-calendar" class="modal" role="dialog" aria-modal="true" aria-labelledby="cal-month-title" hidden>
-      <div class="modal__backdrop" data-close-modal="calendar"></div>
-      <div class="calendar-book">
-        <div class="calendar-rings" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
-        <div class="calendar-header">
+    <!-- MODAL: ANIMATED MONTH MEMORY DECK (SHUFFLEABLE PHOTO & VIDEO STACK) -->
+    <div id="modal-deck" class="modal" role="dialog" aria-modal="true" aria-labelledby="deck-month-title" hidden>
+      <div class="modal__backdrop" data-close-modal="deck"></div>
+      <div class="deck-shell">
+        <div class="deck-header">
           <div>
-            <div class="calendar-title-row">
-              <h2 id="cal-month-title">МАРТ</h2>
-              <span class="calendar-year" id="cal-year">2026</span>
+            <div class="deck-title-row">
+              <h2 id="deck-month-title">МАРТ</h2>
+              <span class="deck-year" id="deck-year">2026</span>
             </div>
-            <p class="calendar-note" id="cal-note">Как всё начиналось...</p>
+            <p class="deck-note" id="deck-note">Наше первое общение ✨</p>
           </div>
-          <button class="px-btn px-btn--dark px-btn--icon" type="button" data-close-modal="calendar" aria-label="Закрыть">✕</button>
+          <div class="deck-header-actions">
+            <button class="px-btn px-btn--dark px-btn--sm" id="btn-deck-shuffle" type="button" title="Перемешать">🔀 МЕШАТЬ</button>
+            <button class="px-btn px-btn--dark px-btn--icon" type="button" data-close-modal="deck" aria-label="Закрыть">✕</button>
+          </div>
         </div>
 
-        <!-- Voice message bar (optional per month) -->
-        <div class="voice-bar" id="cal-voice-bar" hidden>
-          <button class="voice-bar__play" id="cal-voice-play" type="button" aria-label="Воспроизвести голосовое">▶</button>
+        <!-- Optional voice message for this month -->
+        <div class="voice-bar" id="deck-voice-bar" hidden>
+          <button class="voice-bar__play" id="deck-voice-play" type="button" aria-label="Воспроизвести голосовое">▶</button>
           <div class="voice-bar__label">ГОЛОСОВОЕ</div>
-          <div class="voice-bar__wave" id="cal-voice-wave"></div>
-          <div class="voice-bar__time" id="cal-voice-time">0:15</div>
+          <div class="voice-bar__wave" id="deck-voice-wave"></div>
+          <div class="voice-bar__time" id="deck-voice-time">0:15</div>
         </div>
 
-        <!-- Calendar grid -->
-        <div class="calendar-weekdays">
-          <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
-        </div>
-        <div class="calendar-grid" id="cal-grid"></div>
-
-        <div class="calendar-footer">
-          <div class="calendar-footer__hint" id="cal-viewed-stat">Просмотрено: 0 из 0</div>
-          <button class="px-btn px-btn--yellow" type="button" id="btn-cal-to-map">НА КАРТУ ▶</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL: POLAROID MEMORY CARD -->
-    <div id="modal-memory" class="modal" role="dialog" aria-modal="true" aria-label="Воспоминание" hidden>
-      <div class="modal__backdrop" data-close-modal="memory"></div>
-      <div class="polaroid-wrap">
-        <div class="polaroid-tape" aria-hidden="true"></div>
-        <button class="polaroid-close" type="button" data-close-modal="memory" aria-label="Закрыть">✕</button>
-        <div class="polaroid-card" id="polaroid-card">
-          <div class="polaroid-media" id="polaroid-media"></div>
-          <div class="polaroid-text">
-            <p class="polaroid-caption" id="polaroid-caption"></p>
-            <div class="polaroid-meta">
-              <span class="polaroid-date" id="polaroid-date"></span>
-              <div class="polaroid-meta-right">
-                <span class="polaroid-counter" id="polaroid-counter"></span>
-                <button class="polaroid-heart-btn" id="btn-polaroid-heart" type="button" aria-label="Нравится">
-                  <span class="polaroid-heart-icon" id="polaroid-heart-icon">🤍</span>
-                </button>
+        <!-- Animated Polaroid Card Stage -->
+        <div class="deck-stage" id="deck-stage">
+          <div class="deck-stack-bg deck-stack-bg--2" aria-hidden="true"></div>
+          <div class="deck-stack-bg deck-stack-bg--1" aria-hidden="true"></div>
+          <div class="polaroid-card" id="polaroid-card">
+            <div class="polaroid-tape" aria-hidden="true"></div>
+            <div class="polaroid-media" id="polaroid-media"></div>
+            <div class="polaroid-text">
+              <p class="polaroid-caption" id="polaroid-caption"></p>
+              <div class="polaroid-meta">
+                <span class="polaroid-date" id="polaroid-date"></span>
+                <div class="polaroid-meta-right">
+                  <span class="polaroid-counter" id="polaroid-counter">1 / 1</span>
+                  <button class="polaroid-heart-btn" id="btn-polaroid-heart" type="button" aria-label="Нравится">
+                    <span class="polaroid-heart-icon" id="polaroid-heart-icon">🤍</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="polaroid-nav" id="polaroid-nav" hidden>
-          <button class="px-btn px-btn--dark px-btn--sm" id="btn-mem-prev" type="button">◀ ПРЕД.</button>
-          <span class="polaroid-nav__hint" id="polaroid-nav-hint">ещё фото в этот день — листай ▶</span>
-          <button class="px-btn px-btn--yellow px-btn--sm" id="btn-mem-next" type="button">СЛЕД. ▶</button>
+
+        <div class="deck-dots" id="deck-dots"></div>
+        <div class="deck-footer">
+          <button class="px-btn px-btn--dark px-btn--sm" id="btn-deck-prev" type="button">◀ ПРЕД.</button>
+          <button class="px-btn px-btn--yellow" id="btn-deck-next" type="button">ДАЛЬШЕ ▶</button>
+          <button class="px-btn px-btn--mint px-btn--sm" id="btn-deck-to-map" type="button">НА КАРТУ</button>
         </div>
       </div>
     </div>
