@@ -1,6 +1,5 @@
 // ============================================================================
-// ШАБЛОН ДАННЫХ ИГРЫ «МАКСИМ ♥ АНЯ — 2026»
-// Сюда позже просто подставим реальные фото, видео, голосовые и текст письма.
+// ДАННЫЕ ИГРЫ «МАКСИМ ♥ АНЯ — 2026» (РЕАЛЬНЫЕ ФОТО, ВИДЕО И ПОЦЕЛУЙ 03.04)
 // ============================================================================
 
 export const GAME_CONFIG = {
@@ -37,7 +36,6 @@ export const GAME_CONFIG = {
     },
   },
 
-  // Бирка на подарке (поменяем местами, если подарок от Ани для Максима)
   giftTag: {
     to: 'Для Ани',
     from: 'от Максима',
@@ -46,22 +44,18 @@ export const GAME_CONFIG = {
   year: 2026,
   titleSubtitle: 'ИГРА О НАШЕМ 2026',
 
-  // Точное время открытия финального подарка: 01.01.2027 00:00 (локальное время)
+  // Точное время открытия финального подарка: 01.01.2027 00:00
   unlockDateISO: '2027-01-01T00:00:00',
 
-  // В режиме прототипа оставляем кнопку «Предпросмотр финала», чтобы вы могли
-  // посмотреть финал сейчас. Перед вручением подарка поставим false!
+  // Оставляем предпросмотр на время проверки; перед вручением поставим false
   allowPreviewUnlock: true,
 
-  // Мини-плейлист (позже просто добавим пути к реальным mp3, например 'assets/audio/track1.mp3')
-  // Пока url: null, играет уютная встроенная мелодия-шкатулка
   playlist: [
     { title: 'Наш трек #1', artist: 'Добавим позже', url: null },
     { title: 'Наш трек #2', artist: 'Добавим позже', url: null },
     { title: 'Новогодний вайб', artist: 'Добавим позже', url: null },
   ],
 
-  // Секретные пасхалки на карте (при нажатии на котика, костёр или снеговика)
   easterEggs: {
     cat: [
       'Мурр~ вы самые классные 🖤',
@@ -80,41 +74,38 @@ export const GAME_CONFIG = {
     ],
   },
 
-  // Вступительный диалог персонажей на карте
-  introDialogue: 'Пойдём вспоминать наш 2026?',
+  introDialogue: 'Пойдём вспоминать наш 2026? ❤️',
 
-  // Финальное письмо (позже заменим на ваш текст и голосовое)
   finale: {
     giftYearLabel: '2027',
     flyoverTitle: 'Весь наш 2026 — на одной карте',
     stats: {
       daysTogetherLabel: 'дней вместе',
-      daysCount: 306, // с марта по 31 декабря (подкорректируем по точной дате знакомства!)
+      daysCount: 306,
       monthsLabel: 'месяцев',
       storyLabel: 'история — наша',
     },
-    letterTitle: 'С Новым 2027 годом!',
+    letterTitle: 'С Новым 2027 годом! ❤️',
     letterVoice: {
-      enabled: true,
-      url: null, // позже: 'assets/audio/finale-voice.mp3'
+      enabled: false,
+      url: null,
       duration: '0:35',
     },
     letterText:
-      'Здесь будет твоё личное новогоднее письмо.\n\n' +
-      'Оно будет красиво печататься строка за строкой, будто написано от руки — а сверху можно будет включить голосовое сообщение.\n\n' +
-      'Просто скинь мне текст позже, и я аккуратно вставлю его сюда ❤️',
+      'Любимая Аня, этот год стал для меня по-настоящему особенным — с того самого первого сообщения в марте, первой прогулки и нашего первого поцелуя 3 апреля.\n\n' +
+      'Спасибо тебе за каждое тёплое воспоминание, за поездку на дачу, за те долгожданные дни в июне, за наше лето, знакомство с мамой и за каждый уютный осенний вечер рядом с тобой.\n\n' +
+      'С Новым 2027 годом! Пусть впереди у нас будет ещё больше счастья, смеха, путешествий и самых тёплых моментов вдвоём ❤️',
     credits: [
       { role: 'В ГЛАВНЫХ РОЛЯХ', value: 'Максим и Аня' },
       { role: 'СЦЕНАРИЙ', value: 'Март — Декабрь 2026' },
+      { role: 'ГЛАВНАЯ ДАТА', value: '03.04.2026 💋' },
       { role: 'ЛОКАЦИИ', value: 'все места, где мы были вместе' },
-      { role: 'САУНДТРЕК', value: 'наш смех и любимые песни' },
       { role: 'ПРОДОЛЖЕНИЕ', value: 'в 2027 году...' },
     ],
   },
 };
 
-// Генератор симпатичных заглушек для прототипа (SVG data URL)
-function makePlaceholderPhoto(emoji, title, bg1, bg2) {
+function makeCardSvg(emoji, title, subtitle, bg1, bg2) {
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
       <defs>
@@ -124,49 +115,36 @@ function makePlaceholderPhoto(emoji, title, bg1, bg2) {
         </linearGradient>
       </defs>
       <rect width="600" height="600" fill="url(#g)"/>
-      <circle cx="300" cy="245" r="115" fill="rgba(255,255,255,0.16)"/>
-      <text x="300" y="275" font-size="112" text-anchor="middle">${emoji}</text>
-      <text x="300" y="425" font-family="sans-serif" font-size="28" font-weight="700" fill="rgba(255,255,255,0.92)" text-anchor="middle">${title}</text>
-      <text x="300" y="468" font-family="sans-serif" font-size="20" fill="rgba(255,255,255,0.68)" text-anchor="middle">Здесь будет ваше фото / видео</text>
+      <circle cx="300" cy="235" r="115" fill="rgba(255,255,255,0.14)"/>
+      <text x="300" y="268" font-size="110" text-anchor="middle">${emoji}</text>
+      <text x="300" y="420" font-family="sans-serif" font-size="30" font-weight="700" fill="rgba(255,255,255,0.95)" text-anchor="middle">${title}</text>
+      <text x="300" y="465" font-family="sans-serif" font-size="21" fill="rgba(255,255,255,0.75)" text-anchor="middle">${subtitle}</text>
     </svg>
   `.trim();
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
 // ============================================================================
-// 10 ГЛАВ: С МАРТА ПО ДЕКАБРЬ 2026
-// Для каждого дня можно добавлять массив items: [{ type: 'image' | 'video', src, caption }]
+// 10 ГЛАВ: МАРТ — ДЕКАБРЬ 2026 (ВСЕ РЕАЛЬНЫЕ ФОТО И ВИДЕО)
 // ============================================================================
 export const CHAPTERS = [
   {
     id: 'mar',
-    monthIndex: 2, // 0 = январь, 2 = март
+    monthIndex: 2,
     shortName: 'МАР',
     name: 'МАРТ',
     season: 'spring-early',
-    signLabel: 'Знакомство',
-    title: 'Начало нашего знакомства',
-    note: 'Тот самый март, с которого всё началось ✨',
-    dialogue: 'Помнишь, как мы познакомились?',
-    voice: { enabled: true, url: null, duration: '0:14' },
+    signLabel: '1-е общение',
+    title: 'Наше первое общение',
+    note: 'Тот самый скрин из марта — с него всё и началось ✨',
+    dialogue: 'Помнишь наше самое первое общение?',
+    voice: { enabled: false, url: null, duration: '0:00' },
     days: {
-      7: [
+      15: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('✨', 'Первая встреча', '#3a4a7a', '#7c6599'),
-          caption: 'День, с которого началась наша история. Здесь будет ваше первое фото!',
-        },
-        {
-          type: 'image',
-          src: makePlaceholderPhoto('☕', 'Первый кофе вместе', '#4b3b5c', '#9c6b86'),
-          caption: 'А это второе фото в тот же день — можно листать стрелками или свайпом!',
-        },
-      ],
-      19: [
-        {
-          type: 'image',
-          src: makePlaceholderPhoto('🌷', 'Весенняя прогулка', '#52688f', '#89a3b2'),
-          caption: 'Первые долгие прогулки и разговоры обо всём на свете.',
+          src: 'assets/media/2026-03_01.jpg',
+          caption: 'Наше самое первое общение в марте 2026 — кто бы знал, в какую красивую историю это превратится ✨',
         },
       ],
     },
@@ -177,24 +155,37 @@ export const CHAPTERS = [
     shortName: 'АПР',
     name: 'АПРЕЛЬ',
     season: 'spring',
-    signLabel: 'Прогулки',
-    title: 'Первое тепло и смех',
-    note: 'Становится теплее — и на улице, и рядом с тобой',
-    dialogue: 'В апреле уже совсем весна!',
+    signLabel: '03.04 💋',
+    title: 'Первая прогулка и первый поцелуй',
+    note: 'Апрель, который навсегда в сердечке — особенно 03.04 💋',
+    dialogue: '03.04 — наш первый поцелуй ❤️',
+    hasKissScene: true,
     voice: { enabled: false, url: null, duration: '0:00' },
     days: {
-      5: [
+      1: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('🌸', 'Апрельское фото', '#6b8e78', '#a8c69f'),
-          caption: 'Один из тёплых апрельских дней, который точно останется в памяти.',
+          src: 'assets/media/2026-04_walk1.jpeg',
+          caption: 'Наша первая прогулка в апреле — гуляли и совсем не хотелось расходиться 🌸',
+        },
+        {
+          type: 'video',
+          src: 'assets/media/2026-04_walk2.mp4',
+          caption: 'Тот самый вечер нашей первой прогулки 🎬',
         },
       ],
-      18: [
+      3: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('🎬', 'Вечер вдвоём', '#3c4f65', '#6b8c9e'),
-          caption: 'Сюда можно добавить фото или короткое видео.',
+          src: 'assets/media/2026-04-03_01.jpg',
+          caption: '03.04.2026 — наш первый поцелуй 💋 День, который я никогда не забуду ❤️',
+          specialKiss: true,
+        },
+        {
+          type: 'video',
+          src: 'assets/media/2026-04-03_02.mp4',
+          caption: '03.04.2026 — наш особенный момент ✨',
+          specialKiss: true,
         },
       ],
     },
@@ -205,24 +196,29 @@ export const CHAPTERS = [
     shortName: 'МАЙ',
     name: 'МАЙ',
     season: 'spring-bloom',
-    signLabel: 'Закаты',
-    title: 'Месяц цветения',
-    note: 'Сирень, закаты и длинные вечера',
-    dialogue: 'Май был таким красивым...',
-    voice: { enabled: true, url: null, duration: '0:18' },
+    signLabel: 'Дача 🌿',
+    title: 'Поездка на дачу и тёплый май',
+    note: 'Дача, весна и наши майские видосики 🌿',
+    dialogue: 'Помнишь поездку на дачу в мае?',
+    voice: { enabled: false, url: null, duration: '0:00' },
     days: {
-      9: [
+      10: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('💐', 'Майские прогулки', '#5c8d6a', '#e295a5'),
-          caption: 'Весь город в цветах, и мы гуляем до самой темноты.',
+          src: 'assets/media/2026-05_01.jpg',
+          caption: 'Поездка на дачу в мае — свежий воздух, весна и мы вдвоём 🌿',
         },
       ],
-      24: [
+      20: [
         {
-          type: 'image',
-          src: makePlaceholderPhoto('🌅', 'Красивый закат', '#c86d51', '#5a4a78'),
-          caption: 'Тот самый закат в мае — добавим сюда ваш кадр!',
+          type: 'video',
+          src: 'assets/media/2026-05_02.mp4',
+          caption: 'Просто тёплый май и мы 🎬',
+        },
+        {
+          type: 'video',
+          src: 'assets/media/2026-05_03.mp4',
+          caption: 'Ещё один любимый майский момент ✨',
         },
       ],
     },
@@ -233,24 +229,17 @@ export const CHAPTERS = [
     shortName: 'ИЮН',
     name: 'ИЮНЬ',
     season: 'summer',
-    signLabel: 'Наше лето',
-    title: 'Начало нашего лета',
-    note: 'Солнце, мороженое и белые ночи',
-    dialogue: 'Ура, наконец-то лето!',
+    signLabel: '6–7 дней',
+    title: 'Скучали, пока ты уезжала',
+    note: 'В июне ты уезжала — успели поймать всего 6–7 дней вместе, зато каких!',
+    dialogue: 'В июне виделись всего 6–7 дней, но как скучали!',
     voice: { enabled: false, url: null, duration: '0:00' },
     days: {
       12: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('☀️', 'Летний день', '#2b7a78', '#77b28c'),
-          caption: 'Первые по-настоящему жаркие дни лета 2026.',
-        },
-      ],
-      27: [
-        {
-          type: 'image',
-          src: makePlaceholderPhoto('🍦', 'Сладкий момент', '#e07a5f', '#f2cc8f'),
-          caption: 'Случайный кадр, от которого сразу тепло на душе.',
+          src: 'assets/media/2026-06_01.jpg',
+          caption: 'В июне ты уезжала, и у нас было всего 6–7 дней вместе — но каждый из них был на вес золота ☀️',
         },
       ],
     },
@@ -261,24 +250,29 @@ export const CHAPTERS = [
     shortName: 'ИЮЛ',
     name: 'ИЮЛЬ',
     season: 'summer',
-    signLabel: 'У воды',
-    title: 'Самый жаркий месяц',
-    note: 'Поездки, приключения и куча смешных кадров',
-    dialogue: 'Июль — сплошные приключения!',
-    voice: { enabled: true, url: null, duration: '0:12' },
+    signLabel: 'Наше лето',
+    title: 'Совместные летние моменты',
+    note: 'Жаркий июль и время, проведённое вдвоём ☀️',
+    dialogue: 'Июль — наши любимые летние моменты!',
+    voice: { enabled: false, url: null, duration: '0:00' },
     days: {
       8: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('🌊', 'У воды', '#1d6f8a', '#5db7c4'),
-          caption: 'Летняя поездка или прогулка у воды.',
+          src: 'assets/media/2026-07_01.jpg',
+          caption: 'Наши тёплые совместные моменты в июле ☀️',
         },
-      ],
-      21: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('📸', 'Любимое фото', '#3d5a80', '#98c1d9'),
-          caption: 'Место для одного из самых любимых июльских снимков.',
+          src: 'assets/media/2026-07_02.jpg',
+          caption: 'Обожаю пересматривать эти летние кадры ✨',
+        },
+      ],
+      19: [
+        {
+          type: 'video',
+          src: 'assets/media/2026-07_03.mp4',
+          caption: 'Живой кусочек нашего июля 🎬',
         },
       ],
     },
@@ -289,24 +283,22 @@ export const CHAPTERS = [
     shortName: 'АВГ',
     name: 'АВГУСТ',
     season: 'summer-late',
-    signLabel: 'Звёзды',
-    title: 'Тёплый август',
-    note: 'Звёздные ночи и последние летние вечера',
-    dialogue: 'Не хочется отпускать лето...',
+    signLabel: 'С мамой 💛',
+    title: 'Знакомство с мамой',
+    note: 'Важный и очень тёплый август 💛',
+    dialogue: 'В августе было знакомство с мамой!',
     voice: { enabled: false, url: null, duration: '0:00' },
     days: {
       14: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('🌠', 'Звёздный вечер', '#242b4d', '#5c5482'),
-          caption: 'Августовские вечера, когда не хотелось расходиться по домам.',
+          src: 'assets/media/2026-08_01.jpg',
+          caption: 'Август — важный и очень душевный день: знакомство с мамой 💛',
         },
-      ],
-      29: [
         {
-          type: 'image',
-          src: makePlaceholderPhoto('🌻', 'Проводы лета', '#b8860b', '#e6b85c'),
-          caption: 'Финальный аккорд нашего лета 2026.',
+          type: 'video',
+          src: 'assets/media/2026-08_02.mp4',
+          caption: 'Тёплый августовский момент на память 🎬',
         },
       ],
     },
@@ -317,24 +309,17 @@ export const CHAPTERS = [
     shortName: 'СЕН',
     name: 'СЕНТЯБРЬ',
     season: 'autumn',
-    signLabel: 'Парк',
-    title: 'Золотая осень',
-    note: 'Тёплые кофты, какао и шуршащие листья',
-    dialogue: 'Смотри, какие листья!',
+    signLabel: 'Осень 🍂',
+    title: 'Тёплая осень вдвоём',
+    note: 'Пусть каждая наша осень будет такой же уютной и счастливой 🍂',
+    dialogue: 'Пусть рядом всегда будет так же тепло 🍂',
     voice: { enabled: false, url: null, duration: '0:00' },
     days: {
-      10: [
+      15: [
         {
-          type: 'image',
-          src: makePlaceholderPhoto('🍂', 'Осенний парк', '#b35c2e', '#d99b52'),
-          caption: 'Начало уютной золотой осени.',
-        },
-      ],
-      25: [
-        {
-          type: 'image',
-          src: makePlaceholderPhoto('🥧', 'Уютный вечер', '#7a4938', '#c48f65'),
-          caption: 'Домашний уют и вкусности вдвоём.',
+          type: 'video',
+          src: 'assets/media/2026-09_01.mp4',
+          caption: 'Пусть даже в самые прохладные осенние дни нам всегда будет тепло и весело вдвоём 🍂❤️',
         },
       ],
     },
@@ -345,24 +330,24 @@ export const CHAPTERS = [
     shortName: 'ОКТ',
     name: 'ОКТЯБРЬ',
     season: 'autumn',
-    signLabel: 'Уют дома',
-    title: 'Уют под пледом',
-    note: 'Дождь за окном, а рядом — самое тёплое место',
-    dialogue: 'В октябре так уютно вместе',
-    voice: { enabled: true, url: null, duration: '0:16' },
+    signLabel: 'Уют 🕯️',
+    title: 'Самый уютный октябрь',
+    note: 'Тепло, объятия и моменты, которые хочется беречь 🕯️',
+    dialogue: 'В октябре так уютно рядом с тобой',
+    voice: { enabled: false, url: null, duration: '0:00' },
     days: {
       11: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('🌧️', 'Осенний дождь', '#4a576b', '#8d99ae'),
-          caption: 'Даже в пасмурный день рядом с тобой светло.',
+          src: 'assets/media/2026-10_01.jpg',
+          caption: 'Пусть в твоей жизни всегда будет столько же света и тепла, сколько ты даришь мне каждый день ✨',
         },
       ],
-      28: [
+      24: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('🕯️', 'Октябрьский вечер', '#5e3a4c', '#b56576'),
-          caption: 'Ещё один тёплый момент из нашего октября.',
+          src: 'assets/media/2026-10_02.jpg',
+          caption: 'Спасибо за каждый наш вечер, смех и взгляд — пусть таких моментов будет бесконечное множество ❤️',
         },
       ],
     },
@@ -374,23 +359,23 @@ export const CHAPTERS = [
     name: 'НОЯБРЬ',
     season: 'autumn-late',
     signLabel: '1-й снег',
-    title: 'Первый снег',
-    note: 'Холодает, и уже чувствуется приближение зимы',
-    dialogue: 'Кажется, скоро пойдёт снег!',
+    title: 'Навстречу зиме',
+    note: 'Когда холодает, держаться за руки ещё приятнее ❄️',
+    dialogue: 'Совсем скоро наш первый общий Новый год!',
     voice: { enabled: false, url: null, duration: '0:00' },
     days: {
-      15: [
+      14: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('❄️', 'Первый снежок', '#43556b', '#8fa5b8'),
-          caption: 'Первые снежинки и тёплые объятия.',
+          src: 'assets/media/2026-11_01.jpg',
+          caption: 'Желаю, чтобы мы всегда оставались друг для друга самым тёплым и родным местом ❄️❤️',
         },
       ],
       26: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('🧣', 'В шарфах', '#35495e', '#6c7a89'),
-          caption: 'Греем друг другу руки на прогулке.',
+          src: 'assets/media/2026-11_02.jpg',
+          caption: 'Пусть впереди нас ждёт ещё больше счастливых дней, улыбок и сбывшихся желаний ✨',
         },
       ],
     },
@@ -403,22 +388,15 @@ export const CHAPTERS = [
     season: 'winter',
     signLabel: 'Новый год',
     title: 'Предновогоднее чудо',
-    note: 'Гирлянды, мандарины и наш первый общий Новый год ✨',
-    dialogue: 'Совсем скоро Новый год!',
-    voice: { enabled: true, url: null, duration: '0:20' },
+    note: 'Гирлянды, снег и наш первый общий Новый год 🎄',
+    dialogue: 'А дальше — сердце из ёлок и главный подарок! 🎄',
+    voice: { enabled: false, url: null, duration: '0:00' },
     days: {
-      15: [
-        {
-          type: 'image',
-          src: makePlaceholderPhoto('🎄', 'Новогодняя ёлка', '#1e4d3b', '#3a7d5c'),
-          caption: 'Огни, ёлки и предвкушение праздника.',
-        },
-      ],
       31: [
         {
           type: 'image',
-          src: makePlaceholderPhoto('🎆', '31 декабря', '#1d2247', '#534378'),
-          caption: 'Последний день 2026 года — спасибо, что ты есть в моей жизни!',
+          src: makeCardSvg('🎄', 'С наступающим 2027!', 'Спасибо за этот невероятный год ❤️', '#241b38', '#4f355c'),
+          caption: 'Спасибо за наш 2026 год, Аня! Впереди — главный новогодний подарок в сердце из ёлок 🎄❤️',
         },
       ],
     },

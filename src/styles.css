@@ -129,6 +129,12 @@ body {
   box-shadow: inset 0 -4px 0 var(--mint-dark), var(--shadow-px);
 }
 
+.px-btn--pink {
+  background: #ff7aa2;
+  color: var(--ink);
+  box-shadow: inset 0 -4px 0 #d44d78, var(--shadow-px);
+}
+
 .px-btn--dark {
   background: rgba(31, 23, 40, 0.92);
   color: #fff6e5;
@@ -844,6 +850,26 @@ body {
   background: #ffe999;
 }
 
+.cal-cell--kiss {
+  background: #ffe0eb;
+  border-color: #d4426e;
+  box-shadow: inset 0 0 0 2px rgba(255, 110, 155, 0.35);
+}
+
+.cal-cell__video-thumb {
+  width: 100%;
+  height: 30px;
+  background: #1e182e;
+  color: #ffd166;
+  border: 1.5px solid #231a24;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-pixel);
+  font-size: 7px;
+}
+
 .cal-cell__num {
   font-family: var(--font-pixel);
   font-size: 9px;
@@ -968,8 +994,19 @@ body {
 .polaroid-media video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
+}
+
+.polaroid-media--circle {
+  background: radial-gradient(circle at center, #291f3d 0%, #141020 100%);
+  padding: 12px;
+}
+
+.polaroid-media--circle video {
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid var(--yellow);
 }
 
 .polaroid-text {

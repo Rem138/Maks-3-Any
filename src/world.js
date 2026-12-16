@@ -165,12 +165,16 @@ export class PixelWorld {
     this.butterflies = this._generateButterflies(18);
     this.clouds = this._generateClouds(8);
 
-    // Interactive easter eggs, sparks & footsteps
+    // Interactive easter eggs, sparks, footsteps & 03.04 kiss scene
     this.eggBubbles = [];
     this.burstSparks = [];
     this.footsteps = [];
     this._stepTimer = 0;
     this.eggCounters = { cat: 0, campfire: 0, snowman: 0 };
+    this.kissTimer = 0;
+    this.kissDuration = 4.6;
+    this.kissHearts = [];
+    this._kissDoneCb = null;
 
     this._time = 0;
     this._lastTs = 0;
@@ -608,6 +612,13 @@ export class PixelWorld {
     this.completedChapters.add(chapterIndex);
   }
 
+  triggerKissScene(onDone = null) {
+    this.kissTimer = this.kissDuration;
+    this._kissDoneCb = onDone;
+    this.kissHearts = [];
+    this.dialogueText = '';
+  }
+
   goToStop(stopIndex, autoOpen = false) {
     const clamped = Math.max(0, Math.min(this.stops.length - 1, stopIndex));
     if (clamped === this.currentStop && !this.isWalking) {
@@ -661,6 +672,36 @@ export class PixelWorld {
     for (let i = this.footsteps.length - 1; i >= 0; i--) {
       this.footsteps[i].life -= dt;
       if (this.footsteps[i].life <= 0) this.footsteps.splice(i, 1);
+    }
+
+    // Update 03.04 romantic kiss scene
+    if (this.kissTimer > 0) {
+      this.kissTimer = Math.max(0, this.kissTimer - dt);
+      const elapsed = this.kissDuration - this.kissTimer;
+      if (elapsed > 0.65 && elapsed < 3.6 && Math.random() < dt * 11) {
+        this.kissHearts.push({
+          x: this.playerX + (Math.random() - 0.5) * 34,
+          y: this.playerY - 34 + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -(24 + Math.random() * 28),
+          life: 1.5,
+          maxLife: 1.5,
+          color: Math.random() > 0.35 ? '#ff5d8f' : '#ffd166',
+          scale: Math.random() > 0.5 ? 1.2 : 0.85,
+        });
+      }
+      if (this.kissTimer === 0 && this._kissDoneCb) {
+        const cb = this._kissDoneCb;
+        this._kissDoneCb = null;
+        cb();
+      }
+    }
+    for (let i = this.kissHearts.length - 1; i >= 0; i--) {
+      const h = this.kissHearts[i];
+      h.x += h.vx * dt;
+      h.y += h.vy * dt;
+      h.life -= dt;
+      if (h.life <= 0) this.kissHearts.splice(i, 1);
     }
 
     if (this.mode === 'flyover') {
@@ -734,7 +775,15 @@ export class PixelWorld {
     const ctx = this.ctx;
     const w = this.viewW;
     const h = this.viewH;
-    const z = this.mode === 'flyover' ? this.flyoverZoom : this.zoom;
+    // Gentle romantic zoom-in during the 03.04 kiss scene
+    let kissFactor = 0;
+    if (this.kissTimer > 0) {
+      const elapsed = this.kissDuration - this.kissTimer;
+      if (elapsed < 0.7) kissFactor = elapsed / 0.7;
+      else if (elapsed < 3.7) kissFactor = 1;
+      else kissFactor = Math.max(0, (this.kissDuration - elapsed) / 0.9);
+    }
+    const z = this.mode === 'flyover' ? this.flyoverZoom : this.zoom * (1 + kissFactor * 0.28);
 
     const stopFloat = Math.max(0, Math.min(this.stops.length - 1, (this.cameraX - this.startX) / this.stopSpacing));
     const idxA = Math.floor(stopFloat);
@@ -842,6 +891,11 @@ export class PixelWorld {
       ctx.fillStyle = s.color;
       ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
     }
+    // 03.04 kiss scene floating pixel hearts
+    for (const kh of this.kissHearts) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, kh.life / 0.6));
+      this._drawPixelHeart(ctx, kh.x, kh.y, kh.scale, kh.color);
+    }
     ctx.globalAlpha = 1;
     for (const eb of this.eggBubbles) {
       ctx.globalAlpha = Math.max(0, Math.min(1, eb.life / 0.45));
@@ -850,6 +904,25 @@ export class PixelWorld {
     ctx.globalAlpha = 1;
 
     ctx.restore();
+
+    // Romantic rose-gold twilight spotlight during 03.04 kiss scene
+    if (kissFactor > 0.01) {
+      const spot = ctx.createRadialGradient(w / 2, h / 2, 45, w / 2, h / 2, Math.max(w, h) * 0.62);
+      spot.addColorStop(0, `rgba(255, 130, 165, ${0.14 * kissFactor})`);
+      spot.addColorStop(1, `rgba(18, 8, 28, ${0.58 * kissFactor})`);
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.globalAlpha = kissFactor;
+      ctx.font = '700 30px "Caveat", cursive';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,0.7)';
+      ctx.fillText('03.04.2026 — Наш первый поцелуй ❤️', w / 2 + 2, h * 0.24 + 2);
+      ctx.fillStyle = '#ffe6ee';
+      ctx.fillText('03.04.2026 — Наш первый поцелуй ❤️', w / 2, h * 0.24);
+      ctx.restore();
+    }
 
     // Weather particles
     this._drawParticles(ctx, palA.particle);
@@ -1535,14 +1608,48 @@ export class PixelWorld {
     ctx.fillText(this.config.finale.giftYearLabel, gx, y + 34);
   }
 
+  _drawPixelHeart(ctx, cx, cy, s = 1, color = '#ff5d8f') {
+    const x = Math.round(cx);
+    const y = Math.round(cy);
+    const u = Math.max(1.5, 2 * s);
+    ctx.fillStyle = color;
+    ctx.fillRect(x - 2 * u, y - u, u, u);
+    ctx.fillRect(x + u, y - u, u, u);
+    ctx.fillRect(x - 3 * u, y, 6 * u, u);
+    ctx.fillRect(x - 2 * u, y + u, 4 * u, u);
+    ctx.fillRect(x - u, y + 2 * u, 2 * u, u);
+  }
+
   _drawCouple(ctx, x, y) {
     const step = this.isWalking ? Math.sin(this.walkPhase) : 0;
     const idle = this.isWalking ? 0 : Math.sin(this._time * 3) * 1.1;
 
-    this._drawCharacter(ctx, x - 14, y + idle, this.config.couple.partner1, step);
-    this._drawCharacter(ctx, x + 14, y - idle * 0.6, this.config.couple.partner2, -step);
+    // During 03.04 kiss scene, Maks & Anya step close together and kiss!
+    let kissBlend = 0;
+    if (this.kissTimer > 0) {
+      const elapsed = this.kissDuration - this.kissTimer;
+      if (elapsed < 0.7) kissBlend = elapsed / 0.7;
+      else if (elapsed < 3.6) kissBlend = 1;
+      else kissBlend = Math.max(0, (this.kissDuration - elapsed) / 1.0);
+    }
 
-    if (!this.isWalking) {
+    const sep = lerp(14, 7.6, kissBlend);
+    const isKissing = kissBlend > 0.65;
+
+    this._drawCharacter(ctx, x - sep, y + idle, this.config.couple.partner1, step, isKissing);
+    this._drawCharacter(ctx, x + sep, y - idle * 0.6, this.config.couple.partner2, -step, isKissing);
+
+    if (isKissing) {
+      const pulse = 1.65 + Math.sin(this._time * 7) * 0.2;
+      const glow = ctx.createRadialGradient(x, y - 50, 3, x, y - 50, 30);
+      glow.addColorStop(0, 'rgba(255, 93, 143, 0.7)');
+      glow.addColorStop(1, 'rgba(255, 93, 143, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y - 50, 30, 0, Math.PI * 2);
+      ctx.fill();
+      this._drawPixelHeart(ctx, x, y - 52, pulse, '#ff4d79');
+    } else if (!this.isWalking) {
       const heartCycle = (this._time * 0.7) % 2.4;
       if (heartCycle < 1.2) {
         const hy = y - 42 - heartCycle * 10;
@@ -1556,12 +1663,12 @@ export class PixelWorld {
       }
     }
 
-    if (this.dialogueText && this.mode === 'map') {
+    if (this.dialogueText && this.mode === 'map' && this.kissTimer <= 0) {
       this._drawDialogueBubble(ctx, x, y - 68, this.dialogueText);
     }
   }
 
-  _drawCharacter(ctx, cx, cy, p, step) {
+  _drawCharacter(ctx, cx, cy, p, step, isKissing = false) {
     const x = Math.round(cx);
     const y = Math.round(cy);
     const legL = Math.round(step * 3);
@@ -1629,11 +1736,19 @@ export class PixelWorld {
     ctx.strokeRect(x - 8, y - 33, 16, 16);
 
     ctx.fillStyle = '#16161f';
-    ctx.fillRect(x - 5, y - 26, 2.5, 3);
-    ctx.fillRect(x + 2.5, y - 26, 2.5, 3);
-    ctx.fillStyle = 'rgba(235, 118, 138, 0.45)';
-    ctx.fillRect(x - 7, y - 22, 3, 2);
-    ctx.fillRect(x + 4, y - 22, 3, 2);
+    if (isKissing) {
+      ctx.fillRect(x - 5, y - 25, 3, 1.5);
+      ctx.fillRect(x + 2, y - 25, 3, 1.5);
+      ctx.fillStyle = 'rgba(255, 92, 138, 0.78)';
+      ctx.fillRect(x - 7, y - 22, 3.5, 2.5);
+      ctx.fillRect(x + 3.5, y - 22, 3.5, 2.5);
+    } else {
+      ctx.fillRect(x - 5, y - 26, 2.5, 3);
+      ctx.fillRect(x + 2.5, y - 26, 2.5, 3);
+      ctx.fillStyle = 'rgba(235, 118, 138, 0.45)';
+      ctx.fillRect(x - 7, y - 22, 3, 2);
+      ctx.fillRect(x + 4, y - 22, 3, 2);
+    }
 
     if (p.hairStyle === 'curly-voluminous') {
       ctx.fillStyle = p.hairColor;

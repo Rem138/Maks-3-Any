@@ -22,6 +22,7 @@ export class SoundManager {
     this._synthTimer = null;
     this._synthStep = 0;
     this._onTrackChange = null;
+    this._suspendedByMedia = false;
   }
 
   onTrackChange(cb) {
@@ -57,6 +58,7 @@ export class SoundManager {
   }
 
   toggleMusic() {
+    this._suspendedByMedia = false;
     if (this.musicPlaying) {
       this.pauseMusic();
     } else {
@@ -65,6 +67,31 @@ export class SoundManager {
     }
     this._onTrackChange?.(this.getCurrentTrack(), this.musicPlaying);
     return this.musicPlaying;
+  }
+
+  suspendForMedia() {
+    if (this.musicPlaying) {
+      this._suspendedByMedia = true;
+      this.musicPlaying = false;
+      if (this.bgAudio) this.bgAudio.pause();
+      if (this._synthTimer) {
+        clearInterval(this._synthTimer);
+        this._synthTimer = null;
+      }
+      this._onTrackChange?.(this.getCurrentTrack(), this.musicPlaying);
+    }
+  }
+
+  resumeAfterMedia() {
+    if (!this._suspendedByMedia || !this.enabled) return;
+    this._suspendedByMedia = false;
+    this.musicPlaying = true;
+    if (this.bgAudio) {
+      this.bgAudio.play().catch(() => {});
+    } else {
+      this.playMusic();
+    }
+    this._onTrackChange?.(this.getCurrentTrack(), this.musicPlaying);
   }
 
   nextTrack() {
@@ -160,6 +187,11 @@ export class SoundManager {
   playHeartPop() {
     this._tone(660, 0.09, 'sine', 0.06);
     this._tone(880, 0.14, 'triangle', 0.06, 0.05);
+  }
+
+  playKissChime() {
+    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+    notes.forEach((n, i) => this._tone(n, 0.45, 'sine', 0.075, i * 0.12));
   }
 
   playEasterEgg(type) {

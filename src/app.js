@@ -40,7 +40,9 @@ function getAllMemories() {
 // ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
 // ============================================================================
 const allMemories = getAllMemories();
+const allPhotos = allMemories.filter((m) => m.type === 'image');
 const viewedDays = new Set(); // key: `${chapterId}-${day}`
+let aprilKissPlayed = false;
 const likedMemories = new Set(JSON.parse(localStorage.getItem('pixel-year-likes') || '[]'));
 const sound = new SoundManager(GAME_CONFIG.playlist);
 const fireworks = new PixelFireworks(document.getElementById('fireworks-canvas'));
@@ -95,7 +97,16 @@ const world = new PixelWorld(canvas, GAME_CONFIG, CHAPTERS, {
   onArriveStop: (stopIdx) => {
     updateMapHud();
     if (stopIdx >= 1 && stopIdx <= CHAPTERS.length) {
+      const ch = CHAPTERS[stopIdx - 1];
       showChapterBanner(stopIdx - 1);
+      // Automatically play the special 03.04 first kiss animation the first time arriving in April!
+      if (ch.hasKissScene && !aprilKissPlayed) {
+        aprilKissPlayed = true;
+        setTimeout(() => {
+          sound.playKissChime();
+          world.triggerKissScene();
+        }, 700);
+      }
     }
   },
   onOpenChapter: (chIdx) => openCalendarModal(chIdx),
@@ -199,6 +210,7 @@ const hudProgress = document.getElementById('hud-progress');
 const hudMonthsGrid = document.getElementById('hud-months-grid');
 const hudChaptersCount = document.getElementById('hud-chapters-count');
 const btnPrevStop = document.getElementById('btn-prev-stop');
+const btnKissScene = document.getElementById('btn-kiss-scene');
 const btnOpenChest = document.getElementById('btn-open-chest');
 const btnNextStop = document.getElementById('btn-next-stop');
 const chapterBanner = document.getElementById('chapter-banner');
@@ -244,6 +256,8 @@ function updateMapHud() {
 
   // Bottom navigation buttons
   btnPrevStop.hidden = stop <= 0;
+  const currentCh = stop >= 1 && stop <= totalChapters ? CHAPTERS[stop - 1] : null;
+  btnKissScene.hidden = !(currentCh && currentCh.hasKissScene);
 
   if (stop === 0) {
     btnOpenChest.hidden = true;
@@ -283,6 +297,11 @@ btnPrevStop.addEventListener('click', () => {
   sound.playClick();
   world.goToStop(world.currentStop - 1, false);
   updateMapHud();
+});
+
+btnKissScene.addEventListener('click', () => {
+  sound.playKissChime();
+  world.triggerKissScene();
 });
 
 btnNextStop.addEventListener('click', () => {
@@ -346,20 +365,28 @@ function renderCalendarGrid(ch) {
     const items = ch.days[day];
     const cell = document.createElement(items ? 'button' : 'div');
     if (items) cell.type = 'button';
-    cell.className = 'cal-cell' + (items ? ' cal-cell--has-memory' : '');
+    const isKissDay = items && items.some((it) => it.specialKiss);
+    cell.className = 'cal-cell' + (items ? ' cal-cell--has-memory' : '') + (isKissDay ? ' cal-cell--kiss' : '');
 
     const numRow = document.createElement('div');
     numRow.className = 'cal-cell__num';
-    numRow.innerHTML = `<span>${day}</span>${items ? '<span class="cal-cell__dot"></span>' : ''}`;
+    numRow.innerHTML = `<span>${day}</span>${isKissDay ? '<span>💋</span>' : items ? '<span class="cal-cell__dot"></span>' : ''}`;
     cell.appendChild(numRow);
 
     if (items && items.length > 0) {
-      const firstItem = items[0];
-      const thumb = document.createElement('img');
-      thumb.className = 'cal-cell__thumb';
-      thumb.src = firstItem.type === 'video' ? (firstItem.poster || firstItem.src) : firstItem.src;
-      thumb.alt = `${day} ${MONTH_GENITIVE[ch.monthIndex]}`;
-      cell.appendChild(thumb);
+      const firstImg = items.find((it) => it.type === 'image');
+      if (firstImg) {
+        const thumb = document.createElement('img');
+        thumb.className = 'cal-cell__thumb';
+        thumb.src = firstImg.src;
+        thumb.alt = `${day} ${MONTH_GENITIVE[ch.monthIndex]}`;
+        cell.appendChild(thumb);
+      } else {
+        const vThumb = document.createElement('div');
+        vThumb.className = 'cal-cell__video-thumb';
+        vThumb.textContent = '▶ ВИДЕО';
+        cell.appendChild(vThumb);
+      }
 
       const isViewed = viewedDays.has(`${ch.id}-${day}`);
       if (isViewed) {
@@ -460,14 +487,22 @@ function renderMemoryItem() {
   const items = ch.days[day];
   const item = items[activeMemoryItemIdx];
 
+  polaroidMedia.classList.remove('polaroid-media--circle');
   polaroidMedia.innerHTML = '';
   if (item.type === 'video') {
     const vid = document.createElement('video');
     vid.src = item.src;
     vid.controls = true;
     vid.playsInline = true;
-    vid.autoplay = true;
-    vid.muted = false;
+    vid.preload = 'metadata';
+    vid.addEventListener('play', () => sound.suspendForMedia());
+    vid.addEventListener('pause', () => sound.resumeAfterMedia());
+    vid.addEventListener('ended', () => sound.resumeAfterMedia());
+    vid.addEventListener('loadedmetadata', () => {
+      if (vid.videoWidth && vid.videoHeight && Math.abs(vid.videoWidth - vid.videoHeight) < 40) {
+        polaroidMedia.classList.add('polaroid-media--circle');
+      }
+    });
     polaroidMedia.appendChild(vid);
   } else {
     const img = document.createElement('img');
@@ -532,9 +567,10 @@ function closeModal(name) {
   if (name === 'calendar') {
     calVoicePlayer.stop();
   } else if (name === 'memory') {
-    // Pause any playing video
+    // Pause any playing video & resume music
     const v = polaroidMedia.querySelector('video');
     if (v) v.pause();
+    sound.resumeAfterMedia();
     renderCalendarGrid(CHAPTERS[activeChapterIdx]);
   } else if (name === 'lock') {
     clearInterval(countdownTimer);
@@ -628,13 +664,12 @@ function startFlyoverStage() {
 }
 
 function handleFlyoverTick(progress) {
-  if (allMemories.length === 0) return;
-  const idx = Math.min(allMemories.length - 1, Math.floor(progress * allMemories.length));
+  if (allPhotos.length === 0) return;
+  const idx = Math.min(allPhotos.length - 1, Math.floor(progress * allPhotos.length));
   if (idx !== lastFlyoverIdx) {
     lastFlyoverIdx = idx;
-    const mem = allMemories[idx];
-    const src = mem.type === 'video' ? (mem.poster || mem.src) : mem.src;
-    flyoverPolaroid.innerHTML = `<img src="${src}" alt="" />`;
+    const mem = allPhotos[idx];
+    flyoverPolaroid.innerHTML = `<img src="${mem.src}" alt="" />`;
     flyoverPolaroid.hidden = false;
     flyoverPolaroid.style.transform = `rotate(${(idx % 2 === 0 ? -4 : 4)}deg)`;
   }
@@ -660,8 +695,8 @@ function startHeartStage() {
     const leftPct = 50 + hx * 2.55;
     const topPct = 48 + hy * 2.55;
 
-    const mem = allMemories[i % allMemories.length];
-    const src = mem.type === 'video' ? (mem.poster || mem.src) : mem.src;
+    const mem = allPhotos[i % allPhotos.length];
+    const src = mem.src;
 
     const card = document.createElement('div');
     card.className = 'heart-photo';
