@@ -502,6 +502,7 @@ const finaleStages = {
   stats: document.getElementById('finale-stats'),
   letter: document.getElementById('finale-letter'),
   credits: document.getElementById('finale-credits'),
+  giftReveal: document.getElementById('finale-gift-reveal'),
 };
 
 function showFinaleStage(stageName) {
@@ -627,6 +628,17 @@ function startCreditsStage() {
     setTimeout(() => row.classList.add('credit-row--in'), 320 * idx);
   });
 }
+
+document.getElementById('btn-credits-next').addEventListener('click', () => {
+  sound.playGiftOpen();
+  showFinaleStage('giftReveal');
+  const card = document.getElementById('gift-reveal-card');
+  if (card) {
+    card.classList.remove('gift-reveal-card--in');
+    void card.offsetWidth;
+    card.classList.add('gift-reveal-card--in');
+  }
+});
 
 document.getElementById('btn-replay').addEventListener('click', () => {
   sound.playClick();
