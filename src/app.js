@@ -503,6 +503,7 @@ const finaleStages = {
   letter: document.getElementById('finale-letter'),
   credits: document.getElementById('finale-credits'),
   giftReveal: document.getElementById('finale-gift-reveal'),
+  afterword: document.getElementById('finale-afterword'),
 };
 
 function showFinaleStage(stageName) {
@@ -640,8 +641,24 @@ document.getElementById('btn-credits-next').addEventListener('click', () => {
   }
 });
 
+document.getElementById('btn-gift-next').addEventListener('click', () => {
+  sound.playClick();
+  showFinaleStage('afterword');
+  const textEl = document.getElementById('afterword-text');
+  textEl.textContent = '';
+  const fullText = GAME_CONFIG.finale.afterwordText;
+  let pos = 0;
+  clearInterval(letterTypingTimer);
+  letterTypingTimer = setInterval(() => {
+    pos += 3;
+    textEl.textContent = fullText.slice(0, pos);
+    if (pos >= fullText.length) clearInterval(letterTypingTimer);
+  }, 25);
+});
+
 document.getElementById('btn-replay').addEventListener('click', () => {
   sound.playClick();
+  clearInterval(letterTypingTimer);
   fireworks.stop();
   world.setMode('map');
   showScreen('map');
